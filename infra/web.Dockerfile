@@ -10,7 +10,7 @@ COPY package.json pnpm-workspace.yaml turbo.json ./
 COPY packages ./packages
 COPY apps/web ./apps/web
 RUN pnpm install --no-frozen-lockfile --filter @charger/web...
-RUN pnpm --filter @charger/web build
+RUN pnpm --filter @charger/core build && pnpm --filter @charger/web build
 
 FROM node:22-alpine
 WORKDIR /app
