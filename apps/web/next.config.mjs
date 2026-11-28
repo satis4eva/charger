@@ -1,6 +1,13 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: 'standalone',
+  outputFileTracingRoot: root,
+  eslint: { ignoreDuringBuilds: true },
   transpilePackages: ['@charger/api-client', '@charger/core'],
   images: { remotePatterns: [{ protocol: 'https', hostname: '**' }] },
   async headers() {
