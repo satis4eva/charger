@@ -15,9 +15,9 @@ RUN pnpm --filter @charger/api deploy --prod --legacy /out \
 FROM node:22-alpine
 RUN apk add --no-cache openssl
 WORKDIR /app
-ENV NODE_ENV=production
+ENV NODE_ENV=production UPLOAD_DIR=/app/uploads
 COPY --from=build /out ./
-RUN npx prisma generate && chown -R node:node /app
+RUN npx prisma generate && mkdir -p /app/uploads && chown -R node:node /app
 USER node
 EXPOSE 4000
 # Apply database migrations, then start

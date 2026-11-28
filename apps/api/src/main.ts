@@ -5,6 +5,8 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import * as Sentry from '@sentry/node';
 import helmet from 'helmet';
+import { raw } from 'express';
+import { UPLOAD_DIR } from './community/uploads.controller';
 import { AppModule } from './app.module';
 import { env } from './config';
 
@@ -14,7 +16,10 @@ async function bootstrap() {
 
   // rawBody: needed to check payment webhook signatures
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { rawBody: true });
-  app.use(helmet());
+  // Photos are shown on the website's own domain, so allow cross-origin image loads.
+  app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+  app.use('/v1/uploads/local', raw({ type: 'image/*', limit: '10mb' }));
+  app.useStaticAssets(UPLOAD_DIR, { prefix: '/files', maxAge: '30d', index: false });
   app.useBodyParser('urlencoded', { extended: false }); // Twilio SMS webhooks
   app.enableCors({ origin: e.CORS_ORIGINS.split(',').map((s) => s.trim()), credentials: true });
   app.setGlobalPrefix('v1', { exclude: ['health'] });

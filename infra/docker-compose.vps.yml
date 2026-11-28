@@ -54,6 +54,8 @@ services:
       S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
       S3_PUBLIC_URL: ${S3_PUBLIC_URL:-}
       SENTRY_DSN: ${SENTRY_DSN:-}
+    volumes:
+      - charger-uploads:/app/uploads
     networks:
       default: {}
       proxy:
@@ -77,3 +79,4 @@ networks:
 
 volumes:
   charger-db-data:
+  charger-uploads:
