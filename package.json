@@ -1,0 +1,25 @@
+{
+  "name": "charger",
+  "private": true,
+  "description": "Charger \u2014 UK peer-to-peer EV charger sharing platform (web, admin, iOS/Android) by DBS Group",
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "dev": "turbo run dev --parallel",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "test:core": "node --test packages/core/test/*.test.ts",
+    "db:migrate": "pnpm --filter @charger/api prisma migrate deploy",
+    "db:seed": "pnpm --filter @charger/api seed"
+  },
+  "devDependencies": {
+    "turbo": "^2.3.0",
+    "typescript": "^5.7.2",
+    "prettier": "^3.4.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "@types/react": "^19.0.2"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+# Copy to /root/invoiceflow/deploy/sites/charger.caddy on the VPS, then reload Caddy.
+charger.dbsgroup.io, www.charger.dbsgroup.io {
+	encode gzip
+	reverse_proxy charger-web:3000
+}
+
+api.charger.dbsgroup.io {
+	encode gzip
+	request_body {
+		max_size 10MB
+	}
+	reverse_proxy charger-api:4000
+}
