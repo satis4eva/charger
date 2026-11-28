@@ -42,7 +42,17 @@ Payments use the built-in **mock provider** until DPayments is connected (`docs/
 pnpm test:core      # 19 tests: fee split, pricing, overstay, peak rates, lifecycle, cancellation, ledger, slots, BST, geo
 ```
 
-## Deploy (Hostinger VPS)
+## Live deployment
+
+- Website: https://charger.dbsgroup.io · API: https://api.charger.dbsgroup.io (`/health`, docs at `/docs`)
+- Runs on the shared Hostinger VPS as the Docker project **charger** (`infra/docker-compose.vps.yml`), next to InvoiceFlow and Lifetone.
+- Images are built by GitHub Actions (`.github/workflows/images.yml`) on every push to `main` or `charger-mvp` and published to GHCR.
+  To ship an update: push, wait for "Build images" to pass, then redeploy the **charger** project in hPanel → VPS → Docker Manager (it pulls the latest images).
+- Traffic: InvoiceFlow's Caddy routes the two hostnames using `/root/invoiceflow/deploy/sites/charger.caddy` (copy in `infra/charger.caddy`).
+- Secrets (database password, JWT secrets, API keys) live only in the **charger** project's environment variables in Hostinger. Add API keys there and redeploy.
+- Photos are stored in the `charger-uploads` volume until S3/R2 is configured.
+
+## Deploy on your own server
 
 1. Point `charger.example` and `api.charger.example` at the VPS.
 2. On the server: clone the repo to `~/charger`, `cp infra/.env.example infra/.env` and fill it in.

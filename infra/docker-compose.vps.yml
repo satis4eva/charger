@@ -23,6 +23,7 @@ services:
 
   charger-api:
     image: ghcr.io/satis4eva/charger-api:latest
+    pull_policy: always
     restart: unless-stopped
     depends_on:
       charger-db:
@@ -64,6 +65,7 @@ services:
 
   charger-web:
     image: ghcr.io/satis4eva/charger-web:latest
+    pull_policy: always
     restart: unless-stopped
     depends_on: [charger-api]
     networks:
