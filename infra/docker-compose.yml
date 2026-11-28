@@ -1,0 +1,61 @@
+# Production stack for one VPS (e.g. the Hostinger VPS already running Lifetone and InvoiceFlow).
+# Usage: cp infra/.env.example infra/.env && docker compose -f infra/docker-compose.yml up -d --build
+name: charger
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: charger
+      POSTGRES_USER: charger
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in infra/.env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U charger"]
+      interval: 10s
+      retries: 5
+
+  api:
+    build: { context: .., dockerfile: infra/api.Dockerfile }
+    restart: unless-stopped
+    env_file: ./.env
+    environment:
+      DATABASE_URL: postgresql://charger:${POSTGRES_PASSWORD}@db:5432/charger
+      NODE_ENV: production
+      PORT: 4000
+    depends_on:
+      db: { condition: service_healthy }
+    ports: ["127.0.0.1:4100:4000"]
+
+  web:
+    build:
+      context: ..
+      dockerfile: infra/web.Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL}
+        NEXT_PUBLIC_GOOGLE_MAPS_KEY: ${NEXT_PUBLIC_GOOGLE_MAPS_KEY}
+        NEXT_PUBLIC_GOOGLE_MAP_ID: ${NEXT_PUBLIC_GOOGLE_MAP_ID}
+    restart: unless-stopped
+    depends_on: [api]
+    ports: ["127.0.0.1:3100:3000"]
+
+  backup:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./backups:/backups
+    entrypoint: >
+      sh -c 'while true; do
+        pg_dump -h db -U charger -Fc charger > /backups/charger-$$(date +%F).dump;
+        find /backups -name "*.dump" -mtime +14 -delete;
+        sleep 86400; done'
+    depends_on:
+      db: { condition: service_healthy }
+
+volumes:
+  pgdata:

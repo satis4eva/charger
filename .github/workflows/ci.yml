@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push: { branches: [main] }
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env: { POSTGRES_DB: charger, POSTGRES_USER: charger, POSTGRES_PASSWORD: charger }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 10s --health-retries 5
+    env:
+      DATABASE_URL: postgresql://charger:charger@localhost:5432/charger
+      JWT_ACCESS_SECRET: ci-access-secret-0000000000
+      JWT_REFRESH_SECRET: ci-refresh-secret-000000000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install
+      - name: Core business rules
+        run: pnpm test:core
+      - name: Build everything
+        run: pnpm build
+      - name: Database migrations apply cleanly
+        run: pnpm --filter @charger/api exec prisma migrate deploy
+      - name: Type-check mobile app
+        run: pnpm --filter @charger/mobile lint
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to VPS
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script: |
+            cd ~/charger && git pull --ff-only
+            docker compose -f infra/docker-compose.yml up -d --build
+            docker image prune -f

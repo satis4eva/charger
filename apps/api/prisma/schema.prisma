@@ -1,0 +1,533 @@
+// Charger database schema. PostgreSQL 16 + PostGIS.
+// Money is always integer pence. Times are UTC.
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [postgis]
+}
+
+enum Role {
+  DRIVER
+  HOST
+  SUPPORT
+  ADMIN
+}
+
+enum KycStatus {
+  NOT_STARTED
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum Connector {
+  TYPE2_SOCKET
+  TYPE2_TETHERED
+  CCS
+  CHADEMO
+  TYPE1
+}
+
+enum ChargerStatus {
+  DRAFT
+  PENDING_REVIEW
+  LIVE
+  PAUSED
+  SUSPENDED
+}
+
+enum PricingType {
+  KWH
+  HOUR
+  FLAT
+}
+
+enum BookingMode {
+  NEIGHBOUR
+  DESTINATION
+  INSTANT
+}
+
+enum BookingStatus {
+  REQUESTED
+  CONFIRMED
+  DECLINED
+  EXPIRED
+  CANCELLED
+  CHECKED_IN
+  CHARGING
+  COMPLETED
+  DISPUTED
+  SETTLED
+}
+
+enum MeterSource {
+  CHARGER_API
+  PHOTO
+  MANUAL
+}
+
+enum PaymentStatus {
+  AUTHORISED
+  CAPTURED
+  PARTIALLY_REFUNDED
+  REFUNDED
+  VOIDED
+  FAILED
+}
+
+enum PayoutStatus {
+  REQUESTED
+  PROCESSING
+  PAID
+  FAILED
+}
+
+enum DisputeStatus {
+  OPEN
+  IN_REVIEW
+  RESOLVED
+}
+
+enum LedgerAccount {
+  DRIVER_CARD
+  HOST_PENDING
+  HOST_AVAILABLE
+  HOST_PAYOUT
+  PLATFORM_REVENUE
+  VAT_PAYABLE
+  REFUNDS
+}
+
+enum OrgType {
+  BUSINESS
+  FLEET
+}
+
+model User {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  phone          String?   @unique
+  phoneVerified  Boolean   @default(false)
+  emailVerified  Boolean   @default(false)
+  passwordHash   String?
+  firstName      String
+  lastName       String
+  avatarUrl      String?
+  roles          Role[]    @default([DRIVER])
+  kycStatus      KycStatus @default(NOT_STARTED)
+  // Payment provider references (DPayments). Null until set up.
+  payCustomerId  String?
+  payPayeeId     String?
+  payoutsEnabled Boolean   @default(false)
+  autoPayout     Boolean   @default(false)
+  ratingAvg      Float?
+  ratingCount    Int       @default(0)
+  hostRankScore  Float     @default(0)
+  pushTokens     String[]  @default([])
+  referralCode   String    @unique @default(cuid())
+  referredById   String?
+  orgId          String?
+  suspendedAt    DateTime?
+  deletedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  org             Organisation?  @relation(fields: [orgId], references: [id])
+  vehicles        Vehicle[]
+  chargers        Charger[]
+  driverBookings  Booking[]      @relation("DriverBookings")
+  reviewsWritten  Review[]       @relation("ReviewAuthor")
+  reviewsReceived Review[]       @relation("ReviewSubject")
+  messages        Message[]
+  payouts         Payout[]
+  ledgerLines     LedgerLine[]
+  disputesRaised  Dispute[]
+  refreshTokens   RefreshToken[]
+  notifications   Notification[]
+  auditLogs       AuditLog[]
+}
+
+model RefreshToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  device    String?
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model OtpCode {
+  id        String   @id @default(cuid())
+  target    String // phone or email
+  codeHash  String
+  purpose   String // LOGIN | VERIFY_PHONE | VERIFY_EMAIL
+  attempts  Int      @default(0)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([target, purpose])
+}
+
+model Organisation {
+  id               String   @id @default(cuid())
+  name             String
+  type             OrgType
+  vatNumber        String?
+  monthlyLimitPence Int?
+  invoiceEmail     String?
+  createdAt        DateTime @default(now())
+  members          User[]
+  chargers         Charger[]
+}
+
+model Vehicle {
+  id           String    @id @default(cuid())
+  userId       String
+  registration String
+  make         String?
+  model        String?
+  connector    Connector @default(TYPE2_SOCKET)
+  batteryKwh   Float?
+  maxAcKw      Float?
+  isDefault    Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bookings     Booking[]
+
+  @@unique([userId, registration])
+}
+
+model Charger {
+  id               String                                @id @default(cuid())
+  hostId           String
+  orgId            String?
+  title            String
+  description      String?
+  addressLine1     String
+  addressLine2     String?
+  town             String
+  postcode         String
+  lat              Float
+  lng              Float
+  // Exact point (private) and the fuzzed public pin. Maintained by the API.
+  location         Unsupported("geography(Point, 4326)")?
+  publicLat        Float
+  publicLng        Float
+  connector        Connector
+  powerKw          Float
+  make             String?
+  model            String?
+  photos           String[]                              @default([])
+  accessNotes      String? // shown only after a booking is confirmed
+  parkingNotes     String?
+  houseRules       String?
+  status           ChargerStatus                         @default(DRAFT)
+  instantBook      Boolean                               @default(false)
+  allowUnattended  Boolean                               @default(true)
+  modes            BookingMode[]                         @default([DESTINATION])
+  neighbourRadiusM Int? // limit neighbour bookings to drivers living nearby
+  minMinutes       Int                                   @default(30)
+  maxMinutes       Int                                   @default(720)
+  bufferMinutes    Int                                   @default(15)
+  approvalHours    Int                                   @default(2)
+  qrToken          String                                @unique @default(cuid())
+  smartDeviceId    String? // charger API device id (Phase 2)
+  energySource     String? // e.g. "Solar + green tariff"
+  hasPermission    Boolean                               @default(false) // owner or landlord permission confirmed
+  ratingAvg        Float?
+  ratingCount      Int                                   @default(0)
+  createdAt        DateTime                              @default(now())
+  updatedAt        DateTime                              @updatedAt
+
+  host         User              @relation(fields: [hostId], references: [id])
+  org          Organisation?     @relation(fields: [orgId], references: [id])
+  pricing      PricingRule?
+  availability AvailabilityRule[]
+  blackouts    Blackout[]
+  bookings     Booking[]
+  reviews      Review[]
+
+  @@index([status])
+  @@index([postcode])
+  @@index([location], type: Gist)
+}
+
+model PricingRule {
+  id                  String      @id @default(cuid())
+  chargerId           String      @unique
+  type                PricingType @default(KWH)
+  pricePence          Int
+  minFeePence         Int         @default(100)
+  idleFeePencePerHour Int         @default(0)
+  idleGraceMinutes    Int         @default(15)
+  peakStart           String? // "HH:MM" UK time
+  peakEnd             String?
+  peakPricePence      Int?
+  updatedAt           DateTime    @updatedAt
+  charger             Charger     @relation(fields: [chargerId], references: [id], onDelete: Cascade)
+}
+
+model AvailabilityRule {
+  id        String  @id @default(cuid())
+  chargerId String
+  dayOfWeek Int // 0 = Sunday
+  start     String // "HH:MM"
+  end       String // "HH:MM", "24:00" allowed
+  charger   Charger @relation(fields: [chargerId], references: [id], onDelete: Cascade)
+
+  @@index([chargerId])
+}
+
+model Blackout {
+  id        String   @id @default(cuid())
+  chargerId String
+  start     DateTime
+  end       DateTime
+  reason    String?
+  charger   Charger  @relation(fields: [chargerId], references: [id], onDelete: Cascade)
+
+  @@index([chargerId, start])
+}
+
+model RecurringPlan {
+  id              String    @id @default(cuid())
+  chargerId       String
+  driverId        String
+  vehicleId       String
+  daysOfWeek      Int[]
+  startTime       String
+  durationMinutes Int
+  activeFrom      DateTime
+  activeUntil     DateTime?
+  approved        Boolean   @default(false)
+  cancelledAt     DateTime?
+  createdAt       DateTime  @default(now())
+  bookings        Booking[]
+}
+
+model Booking {
+  id                String        @id @default(cuid())
+  ref               String        @unique // short human reference, e.g. CHG-7K2Q9
+  chargerId         String
+  driverId          String
+  vehicleId         String
+  planId            String?
+  mode              BookingMode
+  status            BookingStatus @default(REQUESTED)
+  start             DateTime
+  end               DateTime
+  approveBy         DateTime?
+  estimateKwh       Float
+  estimatePence     Int // host's charge estimate, before fees
+  holdPence         Int // amount held on the card
+  // Snapshot of the price at booking time, so later price changes don't affect it
+  pricingSnapshot   Json
+  feeSnapshot       Json
+  driverNote        String?
+  cancelledBy       String?
+  cancelReason      String?
+  cancellationPence Int?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  charger  Charger        @relation(fields: [chargerId], references: [id])
+  driver   User           @relation("DriverBookings", fields: [driverId], references: [id])
+  vehicle  Vehicle        @relation(fields: [vehicleId], references: [id])
+  plan     RecurringPlan? @relation(fields: [planId], references: [id])
+  session  Session?
+  payment  Payment?
+  reviews  Review[]
+  messages Message[]
+  dispute  Dispute?
+  events   BookingEvent[]
+
+  @@index([chargerId, start])
+  @@index([driverId, start])
+  @@index([status])
+}
+
+model BookingEvent {
+  id        String   @id @default(cuid())
+  bookingId String
+  from      BookingStatus?
+  to        BookingStatus
+  actorId   String?
+  note      String?
+  createdAt DateTime @default(now())
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@index([bookingId])
+}
+
+model Session {
+  id              String      @id @default(cuid())
+  bookingId       String      @unique
+  checkedInAt     DateTime?
+  checkInLat      Float?
+  checkInLng      Float?
+  startedAt       DateTime?
+  endedAt         DateTime?
+  startPercent    Int?
+  endPercent      Int?
+  startPhotoUrl   String?
+  endPhotoUrl     String?
+  kwh             Float?
+  meterSource     MeterSource @default(PHOTO)
+  chargePence     Int? // host's price for the session, before fees
+  breakdown       Json?
+  settleAfter     DateTime?
+  settledAt       DateTime?
+  booking         Booking     @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+}
+
+model Payment {
+  id                 String        @id @default(cuid())
+  bookingId          String        @unique
+  provider           String // "dpayments" | "mock"
+  providerRef        String
+  authorisedPence    Int
+  capturedPence      Int           @default(0)
+  refundedPence      Int           @default(0)
+  status             PaymentStatus
+  split              Json?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+  booking            Booking       @relation(fields: [bookingId], references: [id])
+}
+
+model LedgerEntry {
+  id        String       @id @default(cuid())
+  kind      String // CAPTURE | SETTLE | PAYOUT | REFUND | ADJUSTMENT
+  ref       String // booking or payout id
+  createdAt DateTime     @default(now())
+  lines     LedgerLine[]
+
+  @@index([ref])
+}
+
+model LedgerLine {
+  id          String        @id @default(cuid())
+  entryId     String
+  account     LedgerAccount
+  amountPence Int
+  userId      String?
+  entry       LedgerEntry   @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  user        User?         @relation(fields: [userId], references: [id])
+
+  @@index([userId, account])
+}
+
+model Payout {
+  id          String       @id @default(cuid())
+  hostId      String
+  amountPence Int
+  feePence    Int          @default(0)
+  providerRef String?
+  status      PayoutStatus @default(REQUESTED)
+  failure     String?
+  createdAt   DateTime     @default(now())
+  paidAt      DateTime?
+  host        User         @relation(fields: [hostId], references: [id])
+
+  @@index([hostId, createdAt])
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  bookingId String
+  authorId  String
+  subjectId String
+  chargerId String?
+  stars     Int
+  tags      String[] @default([])
+  text      String?
+  hidden    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  booking   Booking  @relation(fields: [bookingId], references: [id])
+  author    User     @relation("ReviewAuthor", fields: [authorId], references: [id])
+  subject   User     @relation("ReviewSubject", fields: [subjectId], references: [id])
+  charger   Charger? @relation(fields: [chargerId], references: [id])
+
+  @@unique([bookingId, authorId])
+}
+
+model Message {
+  id          String   @id @default(cuid())
+  bookingId   String
+  senderId    String
+  body        String
+  attachments String[] @default([])
+  readAt      DateTime?
+  createdAt   DateTime @default(now())
+  booking     Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  sender      User     @relation(fields: [senderId], references: [id])
+
+  @@index([bookingId, createdAt])
+}
+
+model Dispute {
+  id           String        @id @default(cuid())
+  bookingId    String        @unique
+  raisedById   String
+  reason       String // NO_SHOW | CHARGER_FAULT | BLOCKED | OVERSTAY | WRONG_AMOUNT | DAMAGE | OTHER
+  description  String
+  evidence     String[]      @default([])
+  status       DisputeStatus @default(OPEN)
+  resolution   String?
+  refundPence  Int?
+  resolvedById String?
+  createdAt    DateTime      @default(now())
+  resolvedAt   DateTime?
+  booking      Booking       @relation(fields: [bookingId], references: [id])
+  raisedBy     User          @relation(fields: [raisedById], references: [id])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  type      String
+  title     String
+  body      String
+  data      Json?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model PlatformSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  action    String
+  target    String?
+  data      Json?
+  createdAt DateTime @default(now())
+  actor     User?    @relation(fields: [actorId], references: [id])
+
+  @@index([createdAt])
+}
+
+model WebhookEvent {
+  id          String   @id // provider event id, for idempotency
+  provider    String
+  type        String
+  payload     Json
+  processedAt DateTime?
+  createdAt   DateTime @default(now())
+}
