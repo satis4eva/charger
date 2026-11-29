@@ -82,7 +82,7 @@ export default function Home() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-16">
-        <h2 className="text-2xl font-bold">Why Charger</h2>
+        <h2 className="text-2xl font-bold">Why EVShare</h2>
         <div className="mt-6 grid gap-4 md:grid-cols-4">
           {[
             ['One account, both roles', 'Charge your car and share your charger from the same account.'],

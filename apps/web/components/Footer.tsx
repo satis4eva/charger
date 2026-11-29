@@ -42,7 +42,7 @@ export function Footer() {
       </div>
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-6xl flex-col justify-between gap-2 px-4 py-5 text-xs text-brand-200 md:flex-row">
-          <span>© {new Date().getFullYear()} Charger. <Link href="/terms">Terms</Link> · <Link href="/privacy">Privacy</Link></span>
+          <span>© {new Date().getFullYear()} EVShare. <Link href="/terms">Terms</Link> · <Link href="/privacy">Privacy</Link></span>
           <a href="https://dbsgroup.io" className="hover:text-white">Powered by dbsgroup.io</a>
         </div>
       </div>

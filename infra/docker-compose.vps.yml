@@ -1,4 +1,4 @@
-# Charger on the shared Hostinger VPS (with InvoiceFlow and Lifetone).
+# EVShare (Charger) on the shared Hostinger VPS (with InvoiceFlow and Lifetone).
 # Images are built by GitHub Actions (.github/workflows/images.yml) and pulled from GHCR.
 # No public ports: the Caddy proxy in the InvoiceFlow project forwards
 # charger.dbsgroup.io -> charger-web:3000 and api.charger.dbsgroup.io -> charger-api:4000
@@ -45,7 +45,7 @@ services:
       DVLA_VES_API_KEY: ${DVLA_VES_API_KEY:-}
       GOOGLE_VISION_API_KEY: ${GOOGLE_VISION_API_KEY:-}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
-      EMAIL_FROM: ${EMAIL_FROM:-Charger <noreply@dbsgroup.io>}
+      EMAIL_FROM: ${EMAIL_FROM:-EVShare <noreply@dbsgroup.io>}
       TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
       TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
       TWILIO_FROM: ${TWILIO_FROM:-}

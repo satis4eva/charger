@@ -34,7 +34,7 @@ export default function Scan() {
         }}
       />
       <View style={{ position: 'absolute', bottom: 60, left: 0, right: 0, alignItems: 'center' }}>
-        <Text style={{ color: '#fff', fontWeight: '600' }}>Point at the Charger sticker next to the charger</Text>
+        <Text style={{ color: '#fff', fontWeight: '600' }}>Point at the EVShare sticker next to the charger</Text>
       </View>
     </View>
   );

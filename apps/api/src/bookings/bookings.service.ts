@@ -101,7 +101,7 @@ export class BookingsService {
       customerId,
       amountPence: quote.holdPence,
       reference: `hold-${charger.id}-${input.start.getTime()}-${driverId}`,
-      description: `Charger booking hold — ${charger.title}`,
+      description: `EVShare booking hold — ${charger.title}`,
     });
     if (auth.status === 'FAILED') throw new BadRequestException(`Your card was declined: ${auth.failureReason ?? 'please try another card'}.`);
     if (auth.status === 'REQUIRES_ACTION') {

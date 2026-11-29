@@ -1,8 +1,8 @@
 import type { ExpoConfig } from 'expo/config';
 
 const config: ExpoConfig = {
-  name: 'Charger',
-  slug: 'dbs-group', // must match the project name on expo.dev; the app is still called Charger
+  name: 'EVShare',
+  slug: 'dbs-group', // must match the project name on expo.dev; the app is called EVShare
   // Expo organisation that owns the project
   owner: process.env.EXPO_OWNER || 'dbs-group',
   scheme: 'charger', // charger://qr/<token> deep links from the QR sticker
@@ -16,8 +16,8 @@ const config: ExpoConfig = {
     supportsTablet: false,
     config: { googleMapsApiKey: process.env.GOOGLE_MAPS_IOS_KEY },
     infoPlist: {
-      NSLocationWhenInUseUsageDescription: 'Charger uses your location to find chargers near you and to check you in when you arrive.',
-      NSCameraUsageDescription: 'Charger uses the camera to photograph your dashboard battery level and scan charger QR codes.',
+      NSLocationWhenInUseUsageDescription: 'EVShare uses your location to find chargers near you and to check you in when you arrive.',
+      NSCameraUsageDescription: 'EVShare uses the camera to photograph your dashboard battery level and scan charger QR codes.',
       NSFaceIDUsageDescription: 'Confirm bookings and payments with Face ID.',
     },
   },
@@ -32,8 +32,8 @@ const config: ExpoConfig = {
     'expo-router',
     'expo-secure-store',
     'expo-local-authentication',
-    ['expo-location', { locationWhenInUsePermission: 'Charger uses your location to find chargers near you and to check you in.' }],
-    ['expo-camera', { cameraPermission: 'Charger uses the camera for dashboard photos and QR codes.' }],
+    ['expo-location', { locationWhenInUsePermission: 'EVShare uses your location to find chargers near you and to check you in.' }],
+    ['expo-camera', { cameraPermission: 'EVShare uses the camera for dashboard photos and QR codes.' }],
     ['expo-notifications', { color: '#0b6b4f' }],
   ],
   extra: {

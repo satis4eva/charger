@@ -2,7 +2,7 @@
   "name": "@charger/api-client",
   "version": "0.1.0",
   "private": true,
-  "description": "Typed client for the Charger API, shared by the web app and the mobile app.",
+  "description": "Typed client for the EVShare API, shared by the web app and the mobile app.",
   "main": "src/index.ts",
   "types": "src/index.ts",
   "dependencies": {

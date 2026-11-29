@@ -158,7 +158,7 @@ export default function BookingScreen() {
           <Row label="Charging" value={formatGBP(split.chargePence)} />
           {isHost ? (
             <>
-              <Row label="Charger fee (incl. VAT)" value={`−${formatGBP(split.hostCommissionNetPence + split.hostCommissionVatPence)}`} />
+              <Row label="EVShare fee (incl. VAT)" value={`−${formatGBP(split.hostCommissionNetPence + split.hostCommissionVatPence)}`} />
               <Row label="You earn" value={formatGBP(split.hostNetPence)} bold />
               {b.status === 'COMPLETED' && <Text style={s.faint}>Available in your wallet 24 hours after the session, unless a query is raised.</Text>}
             </>

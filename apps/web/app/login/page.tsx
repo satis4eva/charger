@@ -68,7 +68,7 @@ function LoginInner() {
           </form>
         )}
         <p className="mt-6 text-center text-sm text-ink-soft">
-          New to Charger? <Link href={`/signup?next=${encodeURIComponent(next)}`} className="font-semibold text-brand-700">Create an account</Link>
+          New to EVShare? <Link href={`/signup?next=${encodeURIComponent(next)}`} className="font-semibold text-brand-700">Create an account</Link>
         </p>
       </div>
     </div>

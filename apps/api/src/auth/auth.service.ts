@@ -46,7 +46,7 @@ export class AuthService {
         referredById: referrer?.id,
       },
     });
-    await this.notify.sendEmail(user.email, 'Welcome to Charger', `<p>Hi ${user.firstName}, your account is ready.</p>`).catch(() => undefined);
+    await this.notify.sendEmail(user.email, 'Welcome to EVShare', `<p>Hi ${user.firstName}, your account is ready.</p>`).catch(() => undefined);
     return this.issue(user, device);
   }
 
@@ -66,7 +66,7 @@ export class AuthService {
     if (recent >= 3) throw new HttpException('Too many codes requested. Please wait 10 minutes.', HttpStatus.TOO_MANY_REQUESTS);
     const code = sixDigitCode();
     await this.prisma.otpCode.create({ data: { target, purpose, codeHash: sha256(code), expiresAt: new Date(Date.now() + 10 * 60_000) } });
-    await this.notify.sendSms(target, `Your Charger code is ${code}. It expires in 10 minutes.`);
+    await this.notify.sendSms(target, `Your EVShare code is ${code}. It expires in 10 minutes.`);
     return { sent: true };
   }
 
@@ -107,7 +107,7 @@ export class AuthService {
         data: {
           email: profile.email,
           emailVerified: true,
-          firstName: names?.firstName ?? profile.firstName ?? 'Charger',
+          firstName: names?.firstName ?? profile.firstName ?? 'EVShare',
           lastName: names?.lastName ?? profile.lastName ?? 'user',
           avatarUrl: profile.picture,
         },

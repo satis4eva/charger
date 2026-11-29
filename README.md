@@ -1,4 +1,4 @@
-# Charger
+# EVShare
 
 UK peer-to-peer EV charger sharing — website, admin console and iOS/Android app on one API. Built for DBS Group.
 

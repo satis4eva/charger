@@ -119,7 +119,7 @@ export class WalletService {
     await this.notify.notify(p.hostId, {
       type: 'PAYOUT_FAILED',
       title: 'Payout failed',
-      body: `${formatGBP(p.amountPence)} is back in your Charger wallet. ${reason}.`,
+      body: `${formatGBP(p.amountPence)} is back in your EVShare wallet. ${reason}.`,
       channels: ['push', 'email'],
     });
   }

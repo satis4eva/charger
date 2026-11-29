@@ -1,10 +1,10 @@
-# APIs Charger uses
+# APIs EVShare uses
 
 Everything below is optional for local development: each integration logs instead of calling out when its key is empty, and payments run on the built-in mock provider. Check each provider's current pricing before launch.
 
 ## Needed for launch (MVP)
 
-| # | API / service | What Charger uses it for | Key / setting | Where to get it | Cost basis |
+| # | API / service | What EVShare uses it for | Key / setting | Where to get it | Cost basis |
 |---|---|---|---|---|---|
 | 1 | **DPayments** (your gateway) | Card holds, capture, refunds, host ID checks (KYC), payouts, webhooks | `PAYMENT_PROVIDER=dpayments`, `DPAYMENTS_API_URL`, `DPAYMENTS_API_KEY`, `DPAYMENTS_WEBHOOK_SECRET` | Your own platform — see `docs/PAYMENTS.md` for the checklist | Your own pricing |
 | 2 | **Google Maps Platform – Maps JavaScript API** | Map on the website | `NEXT_PUBLIC_GOOGLE_MAPS_KEY`, `NEXT_PUBLIC_GOOGLE_MAP_ID` | console.cloud.google.com → APIs & Services | Pay as you go, free monthly usage per SKU |
@@ -34,10 +34,10 @@ Everything below is optional for local development: each integration logs instea
 | # | API / service | What for | Key / setting |
 |---|---|---|---|
 | 18 | **Smart-charger aggregator API** (e.g. Enode) | Remote start/stop and exact kWh from Ohme, Zappi, Easee, Wallbox, Hypervolt and others | `ENODE_CLIENT_ID`, `ENODE_CLIENT_SECRET` |
-| 19 | **OCPP 1.6J** (open protocol, no vendor) | Business and car-park chargers talk directly to Charger | Charger runs its own OCPP server |
+| 19 | **OCPP 1.6J** (open protocol, no vendor) | Business and car-park chargers talk directly to EVShare | EVShare runs its own OCPP server |
 | 20 | **Open Charge Map API** | Show nearby public chargers and compare prices | free key from openchargemap.org |
 | 21 | **HMRC digital platform reporting** | Yearly seller-earnings report (export already built: `GET /v1/admin/reports/seller-earnings`) | HMRC online service |
 
-## Charger's own API
+## EVShare's own API
 
 The platform's own REST API (used by the website, admin console and app) is listed in `docs/API_REFERENCE.md`, and the live, clickable version is at `https://<api-domain>/docs` once the API is running.

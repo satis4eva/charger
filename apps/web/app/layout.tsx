@@ -9,9 +9,9 @@ const font = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-sans' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'),
-  title: { default: 'Charger — charge at a neighbour’s, earn from your charger', template: '%s · Charger' },
+  title: { default: 'EVShare — charge at a neighbour’s, earn from your charger', template: '%s · EVShare' },
   description: 'Book a home EV charger near you, or share yours and earn. Peer-to-peer EV charging across the UK.',
-  openGraph: { type: 'website', siteName: 'Charger' },
+  openGraph: { type: 'website', siteName: 'EVShare' },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

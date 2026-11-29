@@ -97,7 +97,7 @@ function FindInner() {
         <div className="mt-2 flex-1 space-y-3 overflow-y-auto pb-6 pr-1">
           <ErrorNote error={error} />
           {!loading && !results.length && !error && (
-            <Empty title="No chargers here yet">Try a wider area, or tell your neighbours with chargers about Charger.</Empty>
+            <Empty title="No chargers here yet">Try a wider area, or tell your neighbours with chargers about EVShare.</Empty>
           )}
           {results.map((c) => (
             <ChargerListItem key={c.id} c={c} selected={c.id === selected} onHover={() => setSelected(c.id)} />

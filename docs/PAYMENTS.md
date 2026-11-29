@@ -1,6 +1,6 @@
 # Connecting DPayments
 
-Charger runs on a **mock payment provider** until DPayments is ready: every card hold, capture, refund, ID check and payout succeeds instantly with fake references, so the whole booking flow can be built and tested. Holds above £500 are declined, to test failures.
+EVShare runs on a **mock payment provider** until DPayments is ready: every card hold, capture, refund, ID check and payout succeeds instantly with fake references, so the whole booking flow can be built and tested. Holds above £500 are declined, to test failures.
 
 To go live, fill in `apps/api/src/payments/dpayments.provider.ts` and set:
 
@@ -33,13 +33,13 @@ Holds on UK cards typically expire after about 7 days, so regular (weekly) booki
 
 ## Who holds the money (important)
 
-Charger takes money from drivers and pays most of it to hosts. Holding and passing on other people's money is a regulated payment service in the UK. Before launch, confirm one of these with a payments lawyer:
+EVShare takes money from drivers and pays most of it to hosts. Holding and passing on other people's money is a regulated payment service in the UK. Before launch, confirm one of these with a payments lawyer:
 
-- **DPayments is an FCA-authorised payment or e-money institution** and holds host funds itself (marketplace / split-payment model) — Charger only instructs it, or
-- Charger operates as an **agent** of DPayments or another authorised institution, or
+- **DPayments is an FCA-authorised payment or e-money institution** and holds host funds itself (marketplace / split-payment model) — EVShare only instructs it, or
+- EVShare operates as an **agent** of DPayments or another authorised institution, or
 - A licensed partner holds the funds.
 
-Charger must not hold host money in its own bank account.
+EVShare must not hold host money in its own bank account.
 
 ## How the money is recorded
 
@@ -53,4 +53,4 @@ Every movement is written to a double-entry ledger (`LedgerEntry` / `LedgerLine`
 | Payout fails | Reversed back to host available |
 | Refund | Refunds +amount ← host pending, platform revenue and VAT, in proportion |
 
-Worked example (35 kWh at 36p): driver pays £13.36, host gets £11.09, Charger keeps £1.89 plus £0.38 VAT. This exact case is a test in `packages/core/test/core.test.ts`.
+Worked example (35 kWh at 36p): driver pays £13.36, host gets £11.09, EVShare keeps £1.89 plus £0.38 VAT. This exact case is a test in `packages/core/test/core.test.ts`.

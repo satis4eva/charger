@@ -24,7 +24,7 @@ const schema = z.object({
   VEHICLE_DATA_API_KEY: z.string().optional(),
   GOOGLE_VISION_API_KEY: z.string().optional(),
   RESEND_API_KEY: z.string().optional(),
-  EMAIL_FROM: z.string().default('Charger <hello@example.com>'),
+  EMAIL_FROM: z.string().default('EVShare <hello@example.com>'),
   TWILIO_ACCOUNT_SID: z.string().optional(),
   TWILIO_AUTH_TOKEN: z.string().optional(),
   TWILIO_FROM: z.string().optional(),

@@ -27,12 +27,12 @@ async function bootstrap() {
 
   const docs = SwaggerModule.createDocument(
     app,
-    new DocumentBuilder().setTitle('Charger API').setDescription('Peer-to-peer EV charger sharing — DBS Group').setVersion('1.0').addBearerAuth().build(),
+    new DocumentBuilder().setTitle('EVShare API').setDescription('Peer-to-peer EV charger sharing — DBS Group').setVersion('1.0').addBearerAuth().build(),
   );
   SwaggerModule.setup('docs', app, docs);
 
   await app.listen(e.PORT, '0.0.0.0');
-  Logger.log(`Charger API on http://localhost:${e.PORT} — docs at /docs (payments: ${e.PAYMENT_PROVIDER})`, 'Bootstrap');
+  Logger.log(`EVShare API on http://localhost:${e.PORT} — docs at /docs (payments: ${e.PAYMENT_PROVIDER})`, 'Bootstrap');
 }
 
 bootstrap();

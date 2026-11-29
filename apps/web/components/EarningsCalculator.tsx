@@ -43,7 +43,7 @@ export function EarningsCalculator() {
         <p className="mt-1 text-5xl font-extrabold text-brand-800">{formatGBP(Math.max(0, yearly)).replace(/\.\d\d$/, '')}</p>
         <dl className="mt-6 space-y-2 text-sm">
           <div className="flex justify-between"><dt>Driver pays per session</dt><dd>{formatGBP(perSession.chargePence)}</dd></div>
-          <div className="flex justify-between"><dt>Charger fee (10% + VAT)</dt><dd>−{formatGBP(perSession.hostCommissionNetPence + perSession.hostCommissionVatPence)}</dd></div>
+          <div className="flex justify-between"><dt>EVShare fee (10% + VAT)</dt><dd>−{formatGBP(perSession.hostCommissionNetPence + perSession.hostCommissionVatPence)}</dd></div>
           <div className="flex justify-between"><dt>Your electricity</dt><dd>−{formatGBP(energyCost)}</dd></div>
           <div className="flex justify-between border-t border-brand-200 pt-2 font-semibold"><dt>Your profit per session</dt><dd>{formatGBP(profitPerSession)}</dd></div>
         </dl>

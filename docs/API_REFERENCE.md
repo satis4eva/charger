@@ -1,4 +1,4 @@
-# Charger API reference
+# EVShare API reference
 
 Generated from the API source. Base URL: `https://<api-domain>`. All routes except `/health` start with `/v1`. Send the access token as `Authorization: Bearer <token>`. Interactive docs (OpenAPI / Swagger) are served at `/docs`.
 

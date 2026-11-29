@@ -97,7 +97,7 @@ function Manage() {
         <img src={qrUrl} alt="QR code sticker" className="h-44 w-44 rounded-xl border border-ink/10" />
         <div>
           <h2 className="text-lg font-semibold">QR check-in sticker</h2>
-          <p className="mt-1 text-sm text-ink-soft">Drivers scan this with the Charger app to check in, even if their phone’s location is off. Print it and stick it next to the charger.</p>
+          <p className="mt-1 text-sm text-ink-soft">Drivers scan this with the EVShare app to check in, even if their phone’s location is off. Print it and stick it next to the charger.</p>
           <a href={qrUrl} target="_blank" rel="noreferrer" className="btn-secondary mt-3">Open to print</a>
         </div>
       </section>

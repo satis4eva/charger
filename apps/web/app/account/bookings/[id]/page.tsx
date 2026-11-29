@@ -79,7 +79,7 @@ function Detail() {
             <a className="btn-secondary mt-4" target="_blank" rel="noreferrer" href={`https://www.google.com/maps/dir/?api=1&destination=${b.charger.lat},${b.charger.lng}`}>Directions</a>
           )}
           {!isHost && ['CONFIRMED', 'CHECKED_IN', 'CHARGING'].includes(b.status) && (
-            <p className="mt-4 rounded-xl bg-brand-50 p-3 text-sm text-brand-800">Open the Charger app when you arrive to check in, photograph your dashboard and start charging.</p>
+            <p className="mt-4 rounded-xl bg-brand-50 p-3 text-sm text-brand-800">Open the EVShare app when you arrive to check in, photograph your dashboard and start charging.</p>
           )}
         </div>
 
@@ -135,7 +135,7 @@ function Detail() {
               <div className="flex justify-between"><dt>Charging</dt><dd>{formatGBP(split.chargePence)}</dd></div>
               {isHost ? (
                 <>
-                  <div className="flex justify-between"><dt>Charger fee (incl. VAT)</dt><dd>−{formatGBP(split.hostCommissionNetPence + split.hostCommissionVatPence)}</dd></div>
+                  <div className="flex justify-between"><dt>EVShare fee (incl. VAT)</dt><dd>−{formatGBP(split.hostCommissionNetPence + split.hostCommissionVatPence)}</dd></div>
                   <div className="flex justify-between border-t border-ink/10 pt-1.5 font-semibold"><dt>You earn</dt><dd>{formatGBP(split.hostNetPence)}</dd></div>
                 </>
               ) : (
