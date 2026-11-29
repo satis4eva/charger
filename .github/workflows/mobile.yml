@@ -31,6 +31,13 @@ jobs:
         run: echo "node-linker=hoisted" > .npmrc
       - run: pnpm install --no-frozen-lockfile
       - run: pnpm --filter @charger/core build
+      - name: Bundle check (same step EAS runs, with readable errors)
+        working-directory: apps/mobile
+        env:
+          CI: "1"
+        run: |
+          set -o pipefail
+          npx expo export --platform android --output-dir /tmp/export 2>&1 | tail -80
       - uses: expo/expo-github-action@v8
         with:
           eas-version: latest
