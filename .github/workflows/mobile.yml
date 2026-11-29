@@ -37,6 +37,7 @@ jobs:
           CI: "1"
         run: |
           set -o pipefail
+          npx expo install --check || true
           npx expo export --platform android --output-dir /tmp/export 2>&1 | tail -80
       - uses: expo/expo-github-action@v8
         with:
