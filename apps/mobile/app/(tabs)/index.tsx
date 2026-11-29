@@ -1,12 +1,16 @@
 import { priceLabel, type ChargerCard } from '@charger/api-client';
+import Constants from 'expo-constants';
 import * as Location from 'expo-location';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { FlatList, Image, Pressable, Text, TextInput, View } from 'react-native';
+import { FlatList, Image, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE, type Region } from 'react-native-maps';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api } from '@/lib/api';
 import { colors, s } from '@/lib/theme';
+
+/** The Android Google map needs an API key in the build; without one it crashes, so show a list. */
+const MAP_AVAILABLE = Platform.OS !== 'android' || Boolean(Constants.expoConfig?.extra?.hasAndroidMapsKey);
 
 const LONDON: Region = { latitude: 51.5072, longitude: -0.1276, latitudeDelta: 0.08, longitudeDelta: 0.08 };
 
@@ -58,6 +62,38 @@ export default function Find() {
   }
 
   const sel = results.find((r) => r.id === selected);
+
+  if (!MAP_AVAILABLE) {
+    return (
+      <SafeAreaView edges={['top']} style={s.screen}>
+        <View style={{ flexDirection: 'row', gap: 8, padding: 12 }}>
+          <TextInput style={[s.input, { flex: 1 }]} placeholder="Postcode" autoCapitalize="characters" value={q} onChangeText={setQ} onSubmitEditing={goTo} returnKeyType="search" />
+          <Pressable onPress={() => router.push('/scan')} style={{ backgroundColor: colors.brandSoft, borderRadius: 12, paddingHorizontal: 14, justifyContent: 'center' }} accessibilityLabel="Scan QR code">
+            <Text style={{ fontSize: 18 }}>▣</Text>
+          </Pressable>
+        </View>
+        <Pressable onPress={() => setInstantOnly(!instantOnly)} style={[s.chip, { marginLeft: 12, marginBottom: 8, backgroundColor: instantOnly ? colors.brand : colors.brandSoft }]}>
+          <Text style={[s.chipText, { color: instantOnly ? '#fff' : colors.brandDark }]}>⚡ Instant Book only</Text>
+        </Pressable>
+        <FlatList
+          data={results}
+          keyExtractor={(c) => c.id}
+          contentContainerStyle={{ paddingHorizontal: 12, gap: 10, paddingBottom: 24 }}
+          ListEmptyComponent={<View style={s.card}><Text style={s.soft}>No chargers near here yet. Try another postcode.</Text></View>}
+          renderItem={({ item }) => (
+            <Pressable onPress={() => router.push(`/charger/${item.id}`)} style={[s.card, { flexDirection: 'row', gap: 12 }]}>
+              {item.photos[0] ? <Image source={{ uri: item.photos[0] }} style={{ width: 72, height: 72, borderRadius: 12 }} /> : null}
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontWeight: '700' }} numberOfLines={1}>{item.title}</Text>
+                <Text style={s.soft}>{distance(item.distanceM)} · {item.powerKw} kW</Text>
+                <Text style={{ color: colors.brand, fontWeight: '800', marginTop: 4 }}>{priceLabel(item.pricing)}</Text>
+              </View>
+            </Pressable>
+          )}
+        />
+      </SafeAreaView>
+    );
+  }
 
   return (
     <View style={s.screen}>

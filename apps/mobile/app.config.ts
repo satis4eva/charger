@@ -36,6 +36,8 @@ const config: ExpoConfig = {
     ['expo-notifications', { color: '#0b6b4f' }],
   ],
   extra: {
+    // Without a Google Maps key the Android map would crash the app, so the Find tab shows a list instead.
+    hasAndroidMapsKey: Boolean(process.env.GOOGLE_MAPS_ANDROID_KEY),
     apiUrl: process.env.EXPO_PUBLIC_API_URL ?? 'https://api.charger.dbsgroup.io',
     webUrl: process.env.EXPO_PUBLIC_WEB_URL ?? 'https://charger.dbsgroup.io',
     eas: { projectId: '59233467-ab36-41d0-8c9c-db3819185ae6' },
