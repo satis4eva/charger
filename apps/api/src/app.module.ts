@@ -21,6 +21,7 @@ import { IntegrationsModule } from './integrations/integrations.service';
 import { JobsService } from './jobs/jobs.service';
 import { NotificationsModule } from './notifications/notifications.service';
 import { PaymentsModule } from './payments/payments.module';
+import { PublicChargersController, PublicChargersService } from './public-chargers/public-chargers';
 import { SessionsController } from './sessions/sessions.controller';
 import { SessionsService } from './sessions/sessions.service';
 import { UsersController } from './users/users.controller';
@@ -59,6 +60,7 @@ class HealthController {
     DisputesController,
     UploadsController,
     AdminController,
+    PublicChargersController,
   ],
   providers: [
     AuthService,
@@ -68,6 +70,7 @@ class HealthController {
     MessagesService,
     ChatGateway,
     JobsService,
+    PublicChargersService,
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_FILTER, useClass: ErrorsFilter },

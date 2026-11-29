@@ -1,6 +1,6 @@
 'use client';
 
-import type { ChargerCard } from '@charger/api-client';
+import type { ChargerCard, PublicChargerCard } from '@charger/api-client';
 import { AdvancedMarker, APIProvider, Map, useMap } from '@vis.gl/react-google-maps';
 import { useEffect } from 'react';
 
@@ -18,12 +18,14 @@ function Recenter({ center }: { center: { lat: number; lng: number } }) {
 export function MapView({
   center,
   chargers,
+  publicChargers = [],
   selectedId,
   onSelect,
   onMoved,
 }: {
   center: { lat: number; lng: number };
   chargers: ChargerCard[];
+  publicChargers?: PublicChargerCard[];
   selectedId?: string;
   onSelect: (id: string) => void;
   onMoved?: (c: { lat: number; lng: number }) => void;
@@ -51,6 +53,15 @@ export function MapView({
         }}
       >
         <Recenter center={center} />
+        {publicChargers.map((c) => (
+          <AdvancedMarker key={c.id} position={{ lat: c.lat, lng: c.lng }} onClick={() => onSelect(c.id)} zIndex={c.id === selectedId ? 10 : 0} title={c.name}>
+            <span
+              className={`flex items-center gap-0.5 rounded-full border px-1.5 py-0.5 text-[11px] font-bold shadow-card ${c.id === selectedId ? 'border-sky-900 bg-sky-900 text-white' : 'border-sky-200 bg-sky-50 text-sky-800'}`}
+            >
+              ⚡{c.maxPowerKw ? Math.round(c.maxPowerKw) : ''}
+            </span>
+          </AdvancedMarker>
+        ))}
         {chargers.map((c) => (
           <AdvancedMarker key={c.id} position={{ lat: c.lat, lng: c.lng }} onClick={() => onSelect(c.id)} zIndex={c.id === selectedId ? 10 : 1}>
             <span

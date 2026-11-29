@@ -31,6 +31,7 @@ export default function RootLayout() {
           <Stack.Screen name="chat/[id]" options={{ title: 'Messages' }} />
           <Stack.Screen name="scan" options={{ title: 'Scan charger QR', presentation: 'modal' }} />
           <Stack.Screen name="qr/[token]" options={{ title: 'Charger' }} />
+          <Stack.Screen name="public/[id]" options={{ title: 'Charge point' }} />
           <Stack.Screen name="vehicles" options={{ title: 'Your cars' }} />
         </Stack>
       </AuthProvider>

@@ -303,6 +303,16 @@ export function createApi(opts: { baseUrl: string; tokens: TokenStore; onSignedO
       postcode: (pc: string) => get<{ postcode: string; lat: number; lng: number; town: string | null }>(`/lookup/postcode/${encodeURIComponent(pc)}`),
       rateCalculator: (tariffPencePerKwh: number, marginPencePerKwh?: number) => get<{ suggestedPencePerKwh: number; hostKeepsPencePerKwh: number; note: string }>('/tools/rate-calculator', { tariffPencePerKwh, marginPencePerKwh }),
     },
+    publicChargers: {
+      search: (q: { lat: number; lng: number; radiusM?: number; connector?: Connector; minPowerKw?: number; limit?: number }) => get<PublicChargerCard[]>('/public-chargers/search', q),
+      get: (id: string) => get<PublicChargerDetail>(`/public-chargers/${encodeURIComponent(id)}`),
+      stats: () => get<{ total: number; areas: number; regions: number; lastImport: string | null }>('/public-chargers/stats'),
+      regions: () => get<Array<{ region: string; slug: string; count: number; areas: number }>>('/public-chargers/regions'),
+      region: (slug: string) => get<{ region: string; slug: string; total: number; areas: Array<{ area: string; slug: string; count: number; rapid: number }> }>(`/public-chargers/regions/${slug}`),
+      areas: () => get<Array<{ area: string; slug: string; region: string; regionSlug: string; count: number }>>('/public-chargers/areas'),
+      area: (slug: string) => get<PublicArea>(`/public-chargers/areas/${slug}`),
+      import: () => post<{ started: boolean }>('/public-chargers/import'),
+    },
     bookings: {
       quote: (b: { chargerId: string; vehicleId: string; start: string; end: string; startPercent?: number }) => post<Quote>('/bookings/quote', b),
       create: (b: { chargerId: string; vehicleId: string; start: string; end: string; mode: BookingMode; note?: string; startPercent?: number }) => post<BookingDetail>('/bookings', b),
@@ -382,6 +392,62 @@ export const BOOKING_STATUS_LABEL: Record<BookingStatus, string> = {
   DISPUTED: 'Query open',
   SETTLED: 'Paid',
 };
+
+// ---- Public charge points (Open Charge Map data) ----
+export type PublicChargerCard = {
+  id: string;
+  name: string;
+  address: string | null;
+  town: string | null;
+  postcode: string | null;
+  lat: number;
+  lng: number;
+  operator: string | null;
+  connectors: Connector[];
+  maxPowerKw: number | null;
+  points: number;
+  usageCost: string | null;
+  operational: boolean;
+  distanceM?: number;
+};
+
+export type PublicChargerDetail = PublicChargerCard & {
+  area: string | null;
+  areaSlug: string | null;
+  region: string | null;
+  regionSlug: string | null;
+  usageType: string | null;
+  status: string | null;
+  connections: Array<{ type: string; connector: Connector | null; powerKw: number | null; quantity: number }>;
+  dataProvider: string | null;
+  dataLicence: string | null;
+  sourceUpdatedAt: string | null;
+  updatedAt: string;
+  sourceUrl: string;
+  nearby: PublicChargerCard[];
+};
+
+export type PublicArea = {
+  area: string;
+  slug: string;
+  region: string;
+  regionSlug: string;
+  count: number;
+  lat: number;
+  lng: number;
+  bySpeed: { slow: number; fast: number; rapid: number; ultra: number };
+  operators: Array<{ operator: string; count: number }>;
+  chargers: PublicChargerCard[];
+};
+
+export const PUBLIC_DATA_ATTRIBUTION = 'Public charge point data © Open Charge Map contributors (CC BY 4.0) and its data providers';
+
+/** "Rapid · 50 kW" style label for a public charge point's top speed. */
+export function speedLabel(kw: number | null): string {
+  if (!kw) return 'Speed unknown';
+  const band = kw >= 100 ? 'Ultra-rapid' : kw >= 25 ? 'Rapid' : kw >= 7 ? 'Fast' : 'Slow';
+  return `${band} · ${kw % 1 ? kw.toFixed(1) : kw} kW`;
+}
 
 export const CONNECTOR_LABEL: Record<Connector, string> = {
   TYPE2_SOCKET: 'Type 2 socket (bring your cable)',

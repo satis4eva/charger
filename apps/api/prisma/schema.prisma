@@ -531,3 +531,42 @@ model WebhookEvent {
   processedAt DateTime?
   createdAt   DateTime @default(now())
 }
+
+/// Public charge points (rapid hubs, lamp posts, car parks) imported nightly from
+/// Open Charge Map. Read-only: shown on the map next to neighbour chargers.
+model PublicCharger {
+  id              String    @id // "ocm-<id>"
+  source          String    @default("OCM")
+  sourceId        Int
+  name            String
+  address         String?
+  town            String?
+  postcode        String?
+  area            String? // local authority district, from postcodes.io
+  areaSlug        String?
+  region          String? // English region or nation
+  regionSlug      String?
+  lat             Float
+  lng             Float
+  location        Unsupported("geography(Point, 4326)")?
+  operator        String?
+  connectors      String[] // EVShare connector codes found here
+  maxPowerKw      Float?
+  points          Int       @default(1)
+  usageType       String?
+  usageCost       String?
+  status          String?
+  operational     Boolean   @default(true)
+  connections     Json
+  dataProvider    String?
+  dataLicence     String?
+  sourceUpdatedAt DateTime?
+  seenAt          DateTime  @default(now())
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @default(now()) @updatedAt
+
+  @@unique([source, sourceId])
+  @@index([location], type: Gist)
+  @@index([areaSlug])
+  @@index([regionSlug])
+}

@@ -39,6 +39,8 @@ const schema = z.object({
   ENODE_CLIENT_SECRET: z.string().optional(),
   ENODE_API_URL: z.string().default('https://enode-api.production.enode.io'),
   SENTRY_DSN: z.string().optional(),
+  OCM_API_KEY: z.string().optional(),
+  PUBLIC_CHARGERS_IMPORT: z.enum(['on', 'off']).default('on'),
 });
 
 export type Env = z.infer<typeof schema>;

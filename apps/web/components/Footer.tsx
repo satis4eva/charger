@@ -21,6 +21,8 @@ export function Footer() {
             <li><Link href="/find">Find a charger</Link></li>
             <li><Link href="/signup">Create an account</Link></li>
             <li><Link href="/help">How it works</Link></li>
+            <li><Link href="/public-charging">Public charge points</Link></li>
+            <li><Link href="/guides">Charging guides</Link></li>
           </ul>
         </div>
         <div>

@@ -19,3 +19,13 @@ export async function lookupPlace(query: string): Promise<{ lat: number; lng: nu
   const place = (await res.json()).result?.[0];
   return place ? { lat: place.latitude, lng: place.longitude, name: place.name_1 } : null;
 }
+
+/** Public charge point data for SEO pages (cached for an hour; the data refreshes nightly). */
+export async function fetchPublic<T>(path: string): Promise<T | null> {
+  try {
+    const res = await fetch(`${API}/v1/public-chargers${path}`, { next: { revalidate: 3600 } });
+    return res.ok ? res.json() : null;
+  } catch {
+    return null;
+  }
+}

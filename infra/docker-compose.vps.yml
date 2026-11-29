@@ -55,6 +55,7 @@ services:
       S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
       S3_PUBLIC_URL: ${S3_PUBLIC_URL:-}
       SENTRY_DSN: ${SENTRY_DSN:-}
+      OCM_API_KEY: ${OCM_API_KEY:-}
     volumes:
       - charger-uploads:/app/uploads
     networks:
