@@ -34,3 +34,14 @@ jobs:
             if (b.artifacts?.xcodeBuildLogsUrl) console.log("XCODE_LOGS:", b.artifacts.xcodeBuildLogsUrl);
             if (b.logFiles?.length) console.log("LOGS:", b.logFiles.join(" "));
           '
+      - name: Error details from the build log
+        working-directory: apps/mobile
+        run: |
+          node -e 'const b=require("./build.json"); (b.logFiles||[]).forEach(u=>console.log(u))' > urls.txt
+          [ -s urls.txt ] || exit 0
+          i=0; while read -r u; do i=$((i+1)); curl -s "$u" -o "log$i.txt"; done < urls.txt
+          cat log*.txt | jq -r 'select(.msg != null) | "\(.phase // "-") | \(.msg)"' 2>/dev/null > all.txt || cat log*.txt > all.txt
+          echo "=== phases"; cut -d'|' -f1 all.txt | uniq
+          echo "=== last 80 lines of the failing phase"
+          LAST=$(cut -d'|' -f1 all.txt | grep -v '^- *$' | grep -vE 'ON_BUILD|UPLOAD|COMPLETE|CLEAN' | tail -1)
+          grep "^$LAST" all.txt | tail -80
