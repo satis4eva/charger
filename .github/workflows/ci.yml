@@ -43,7 +43,7 @@ jobs:
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: pnpm install --no-frozen-lockfile --filter @charger/mobile...
+      - run: echo "node-linker=hoisted" > .npmrc && pnpm install --no-frozen-lockfile --filter @charger/mobile...
       - run: pnpm --filter @charger/core build
       - name: Type-check mobile app
         run: pnpm --filter @charger/mobile lint

@@ -10,7 +10,8 @@
     "lint": "tsc --noEmit",
     "build:preview": "eas build --profile preview --platform all",
     "build:production": "eas build --profile production --platform all",
-    "submit": "eas submit --platform all"
+    "submit": "eas submit --platform all",
+    "eas-build-pre-install": "echo 'node-linker=hoisted' > ../../.npmrc"
   },
   "dependencies": {
     "@charger/api-client": "workspace:*",
