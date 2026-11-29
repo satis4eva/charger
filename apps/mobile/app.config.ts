@@ -23,6 +23,7 @@ const config: ExpoConfig = {
   },
   android: {
     package: 'io.dbsgroup.charger',
+    googleServicesFile: './google-services.json',
     adaptiveIcon: { foregroundImage: './assets/adaptive-icon.png', backgroundColor: '#0b6b4f' },
     config: { googleMaps: { apiKey: process.env.GOOGLE_MAPS_ANDROID_KEY } },
     permissions: ['ACCESS_FINE_LOCATION', 'CAMERA', 'USE_BIOMETRIC'],
