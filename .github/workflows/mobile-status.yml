@@ -20,7 +20,7 @@ jobs:
       - name: Build status
         working-directory: apps/mobile
         run: |
-          eas build:view "${{ inputs.build_id }}" --json > build.json || true
+          eas build:view "${{ inputs.build_id }}" --json > build.json 2> err.txt || { echo "VIEW FAILED:"; cat err.txt; echo "{}" > build.json; }
           node -e '
             const b = require("./build.json");
             console.log("STATUS:", b.status);
