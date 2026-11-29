@@ -16,14 +16,16 @@
       "env": {
         "EXPO_PUBLIC_API_URL": "https://api.charger.dbsgroup.io",
         "EXPO_PUBLIC_WEB_URL": "https://charger.dbsgroup.io"
-      }
+      },
+      "environment": "preview"
     },
     "production": {
       "autoIncrement": true,
       "env": {
         "EXPO_PUBLIC_API_URL": "https://api.charger.dbsgroup.io",
         "EXPO_PUBLIC_WEB_URL": "https://charger.dbsgroup.io"
-      }
+      },
+      "environment": "production"
     }
   },
   "submit": {

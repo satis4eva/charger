@@ -42,7 +42,7 @@ jobs:
           build-args: |
             NEXT_PUBLIC_API_URL=https://api.charger.dbsgroup.io
             NEXT_PUBLIC_SITE_URL=https://charger.dbsgroup.io
-            NEXT_PUBLIC_GOOGLE_MAPS_KEY=${{ secrets.GOOGLE_MAPS_BROWSER_KEY }}
+            NEXT_PUBLIC_GOOGLE_MAPS_KEY=${{ secrets.GOOGLE_MAPS_BROWSER_KEY || secrets.GOOGLE_MAPS_KEY }}
             NEXT_PUBLIC_GOOGLE_MAP_ID=${{ secrets.GOOGLE_MAP_ID }}
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: type=gha,mode=max,scope=${{ matrix.name }}

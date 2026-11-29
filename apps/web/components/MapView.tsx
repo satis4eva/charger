@@ -5,7 +5,7 @@ import { AdvancedMarker, APIProvider, Map, useMap } from '@vis.gl/react-google-m
 import { useEffect } from 'react';
 
 const KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY ?? '';
-const MAP_ID = process.env.NEXT_PUBLIC_GOOGLE_MAP_ID ?? 'DEMO_MAP_ID';
+const MAP_ID = process.env.NEXT_PUBLIC_GOOGLE_MAP_ID || 'DEMO_MAP_ID';
 
 function Recenter({ center }: { center: { lat: number; lng: number } }) {
   const map = useMap();

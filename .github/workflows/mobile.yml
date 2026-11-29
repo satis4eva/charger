@@ -41,6 +41,19 @@ jobs:
         with:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
+      - name: Send the Google Maps key to Expo
+        working-directory: apps/mobile
+        env:
+          MAPS_KEY: ${{ secrets.GOOGLE_MAPS_KEY }}
+        run: |
+          if [ -z "$MAPS_KEY" ]; then echo "GOOGLE_MAPS_KEY secret not set - building without the map"; exit 0; fi
+          for NAME in GOOGLE_MAPS_ANDROID_KEY GOOGLE_MAPS_IOS_KEY; do
+            eas env:create --scope project --name "$NAME" --value "$MAPS_KEY" \
+              --environment preview --environment production --environment development \
+              --visibility sensitive --force --non-interactive
+          done
+          echo "GOOGLE_MAPS_ANDROID_KEY=$MAPS_KEY" >> "$GITHUB_ENV"
+          echo "GOOGLE_MAPS_IOS_KEY=$MAPS_KEY" >> "$GITHUB_ENV"
       - name: Start the build on Expo
         working-directory: apps/mobile
         run: eas build --platform ${{ inputs.platform }} --profile ${{ inputs.profile }} --non-interactive --no-wait
