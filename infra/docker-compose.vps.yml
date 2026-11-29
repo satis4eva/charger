@@ -31,7 +31,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: "4000"
-      DATABASE_URL: postgresql://charger:${DB_PASSWORD}@charger-db:5432/charger
+      DATABASE_URL: postgresql://charger:${DB_PASSWORD}@charger-db:5432/charger?connection_limit=15&pool_timeout=20
       PUBLIC_WEB_URL: https://charger.dbsgroup.io
       PUBLIC_API_URL: https://api.charger.dbsgroup.io
       CORS_ORIGINS: https://charger.dbsgroup.io,https://www.charger.dbsgroup.io

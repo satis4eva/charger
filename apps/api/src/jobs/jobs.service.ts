@@ -29,14 +29,23 @@ export class JobsService {
    * Run a job only if no other instance is running it. The lock is held by a transaction,
    * so Postgres releases it automatically when the job ends, even if the process crashes.
    */
-  private async locked(name: string, fn: () => Promise<void>) {
+  private queue: Promise<void> = Promise.resolve();
+
+  private locked(name: string, fn: () => Promise<void>) {
+    // Jobs run one after another in this process, so they never compete for database connections.
+    const run = this.queue.then(() => this.runLocked(name, fn));
+    this.queue = run.catch(() => undefined);
+    return run;
+  }
+
+  private async runLocked(name: string, fn: () => Promise<void>) {
     try {
       await this.prisma.$transaction(
         async (tx) => {
           const [{ ok }] = await tx.$queryRaw<Array<{ ok: boolean }>>`SELECT pg_try_advisory_xact_lock(hashtext(${name})) AS ok`;
           if (ok) await fn();
         },
-        { maxWait: 5_000, timeout: 10 * 60_000 },
+        { maxWait: 30_000, timeout: 10 * 60_000 },
       );
     } catch (err) {
       this.log.error(`${name} failed`, err as Error);

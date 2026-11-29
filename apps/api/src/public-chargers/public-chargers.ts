@@ -137,13 +137,13 @@ export class PublicChargersService implements OnApplicationBootstrap {
 
   // ---------- Import ----------
 
-  /** First start (empty table): import straight away in the background instead of waiting for the night. */
+  /** Until one full import has finished, start one on boot instead of waiting for the night. */
   onApplicationBootstrap() {
     if (env().PUBLIC_CHARGERS_IMPORT === 'off' || env().NODE_ENV === 'test') return;
     setTimeout(async () => {
-      const count = await this.prisma.publicCharger.count().catch(() => -1);
-      if (count === 0) await this.importAll().catch((e) => this.log.error('First import failed', e as Error));
-    }, 20_000);
+      const done = await this.prisma.platformSetting.findUnique({ where: { key: 'publicChargers.lastImport' } }).catch(() => undefined);
+      if (done === null) await this.importAll().catch((e) => this.log.error('First import failed', e as Error));
+    }, 45_000);
   }
 
   @Cron('30 3 * * *', { timeZone: 'Europe/London' })
