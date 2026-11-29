@@ -1,0 +1,32 @@
+name: Mobile build status
+
+# Prints the status of an Expo (EAS) build, with the error and download link.
+on:
+  workflow_dispatch:
+    inputs:
+      build_id:
+        description: EAS build ID (from the expo.dev build URL)
+        required: true
+
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Build status
+        working-directory: apps/mobile
+        run: |
+          eas build:view "${{ inputs.build_id }}" --json > build.json || true
+          node -e '
+            const b = require("./build.json");
+            console.log("STATUS:", b.status);
+            console.log("PLATFORM:", b.platform, "PROFILE:", b.buildProfile);
+            if (b.error) console.log("ERROR:", b.error.errorCode, "-", b.error.message);
+            if (b.artifacts?.buildUrl) console.log("DOWNLOAD:", b.artifacts.buildUrl);
+            if (b.artifacts?.xcodeBuildLogsUrl) console.log("XCODE_LOGS:", b.artifacts.xcodeBuildLogsUrl);
+            if (b.logFiles?.length) console.log("LOGS:", b.logFiles.join(" "));
+          '
