@@ -3,8 +3,8 @@ import type { ExpoConfig } from 'expo/config';
 const config: ExpoConfig = {
   name: 'Charger',
   slug: 'charger',
-  // Expo account or organisation that owns the project (set EXPO_OWNER in the build workflow if it isn't your personal account)
-  owner: process.env.EXPO_OWNER || undefined,
+  // Expo organisation that owns the project
+  owner: process.env.EXPO_OWNER || 'dbs-group',
   scheme: 'charger', // charger://qr/<token> deep links from the QR sticker
   version: '0.1.0',
   orientation: 'portrait',
