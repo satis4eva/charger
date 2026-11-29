@@ -27,8 +27,6 @@ jobs:
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - name: Use a flat node_modules for React Native
-        run: echo "node-linker=hoisted" > .npmrc
       - run: pnpm install --no-frozen-lockfile
       - run: pnpm --filter @charger/core build
       - name: Bundle check (same step EAS runs, with readable errors)
