@@ -1,4 +1,4 @@
-import { Controller, Get, HttpCode, Injectable, Logger, NotFoundException, Param, Post, Query } from '@nestjs/common';
+import { Controller, Get, HttpCode, Injectable, Logger, NotFoundException, type OnApplicationBootstrap, Param, Post, Query } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { ApiTags } from '@nestjs/swagger';
 import { Prisma } from '@prisma/client';
@@ -129,13 +129,22 @@ const searchSchema = z.object({
 type SearchInput = z.infer<typeof searchSchema>;
 
 @Injectable()
-export class PublicChargersService {
+export class PublicChargersService implements OnApplicationBootstrap {
   private readonly log = new Logger('PublicChargers');
   private running = false;
 
   constructor(private readonly prisma: PrismaService) {}
 
   // ---------- Import ----------
+
+  /** First start (empty table): import straight away in the background instead of waiting for the night. */
+  onApplicationBootstrap() {
+    if (env().PUBLIC_CHARGERS_IMPORT === 'off' || env().NODE_ENV === 'test') return;
+    setTimeout(async () => {
+      const count = await this.prisma.publicCharger.count().catch(() => -1);
+      if (count === 0) await this.importAll().catch((e) => this.log.error('First import failed', e as Error));
+    }, 20_000);
+  }
 
   @Cron('30 3 * * *', { timeZone: 'Europe/London' })
   async nightly() {
