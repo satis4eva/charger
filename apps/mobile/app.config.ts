@@ -3,6 +3,8 @@ import type { ExpoConfig } from 'expo/config';
 const config: ExpoConfig = {
   name: 'Charger',
   slug: 'charger',
+  // Expo account or organisation that owns the project (set EXPO_OWNER in the build workflow if it isn't your personal account)
+  owner: process.env.EXPO_OWNER || undefined,
   scheme: 'charger', // charger://qr/<token> deep links from the QR sticker
   version: '0.1.0',
   orientation: 'portrait',
@@ -34,9 +36,9 @@ const config: ExpoConfig = {
     ['expo-notifications', { color: '#0b6b4f' }],
   ],
   extra: {
-    apiUrl: process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:4000',
-    webUrl: process.env.EXPO_PUBLIC_WEB_URL ?? 'http://localhost:3000',
-    eas: { projectId: process.env.EAS_PROJECT_ID },
+    apiUrl: process.env.EXPO_PUBLIC_API_URL ?? 'https://api.charger.dbsgroup.io',
+    webUrl: process.env.EXPO_PUBLIC_WEB_URL ?? 'https://charger.dbsgroup.io',
+    eas: { projectId: '59233467-ab36-41d0-8c9c-db3819185ae6' },
   },
 };
 
