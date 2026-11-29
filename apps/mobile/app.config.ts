@@ -2,7 +2,7 @@ import type { ExpoConfig } from 'expo/config';
 
 const config: ExpoConfig = {
   name: 'Charger',
-  slug: 'charger',
+  slug: 'dbs-group', // must match the project name on expo.dev; the app is still called Charger
   // Expo organisation that owns the project
   owner: process.env.EXPO_OWNER || 'dbs-group',
   scheme: 'charger', // charger://qr/<token> deep links from the QR sticker
