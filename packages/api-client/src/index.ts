@@ -440,7 +440,8 @@ export type PublicArea = {
   chargers: PublicChargerCard[];
 };
 
-export const PUBLIC_DATA_ATTRIBUTION = 'Public charge point data © Open Charge Map contributors (CC BY 4.0) and its data providers';
+export const PUBLIC_DATA_ATTRIBUTION =
+  'Public charge point data © Open Charge Map contributors (CC BY 4.0) and its data providers. Contains public sector information licensed under the Open Government Licence v2.0';
 
 /** "Rapid · 50 kW" style label for a public charge point's top speed. */
 export function speedLabel(kw: number | null): string {

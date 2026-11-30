@@ -22,6 +22,8 @@ const OCM = 'https://api.openchargemap.io/v3/poi';
 const UK = { south: 49.8, north: 61.0, west: -8.7, east: 2.0 };
 const PAGE = 5000;
 const REMOVED_STATUS = new Set([200, 210]); // Removed (decommissioned / duplicate)
+/** EVShare is a commercial service: skip data under non-commercial or no-derivatives licences. */
+const RESTRICTED_LICENCE = /\bNC\b|non-?commercial|\bND\b|no-?deriv/i;
 
 /** Open Charge Map connection type → EVShare connector code. */
 const OCM_CONNECTOR: Record<number, Connector> = {
@@ -141,6 +143,10 @@ export class PublicChargersService implements OnApplicationBootstrap {
   onApplicationBootstrap() {
     if (env().PUBLIC_CHARGERS_IMPORT === 'off' || env().NODE_ENV === 'test') return;
     setTimeout(async () => {
+      // Remove anything already stored under a licence we can't use commercially.
+      const restricted = await this.prisma.publicCharger.findMany({ select: { id: true, dataLicence: true } }).catch(() => []);
+      const drop = restricted.filter((r) => RESTRICTED_LICENCE.test(r.dataLicence ?? '')).map((r) => r.id);
+      if (drop.length) await this.prisma.publicCharger.deleteMany({ where: { id: { in: drop } } }).catch(() => undefined);
       const done = await this.prisma.platformSetting.findUnique({ where: { key: 'publicChargers.lastImport' } }).catch(() => undefined);
       if (done === null) await this.importAll().catch((e) => this.log.error('First import failed', e as Error));
     }, 45_000);
@@ -170,7 +176,7 @@ export class PublicChargersService implements OnApplicationBootstrap {
           tiles.unshift([s, w, mLat, mLng], [s, mLng, mLat, e], [mLat, w, n, mLng], [mLat, mLng, n, e]);
           continue;
         }
-        const rows = pois.filter((p) => p.AddressInfo?.Latitude && !REMOVED_STATUS.has(p.StatusTypeID ?? 0)).map(mapPoi);
+        const rows = pois.filter((p) => p.AddressInfo?.Latitude && !REMOVED_STATUS.has(p.StatusTypeID ?? 0) && !RESTRICTED_LICENCE.test(p.DataProvider?.License ?? '')).map(mapPoi);
         await this.upsert(rows, startedAt);
         fetched += rows.length;
         await new Promise((r) => setTimeout(r, 250)); // be gentle with a community service
