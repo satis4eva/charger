@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { COMPANY, LegalPage, SUPPORT_EMAIL, type LegalSection } from '@/components/LegalPage';
+import { COMPANY, COMPANY_DETAILS, LegalPage, SUPPORT_EMAIL, type LegalSection } from '@/components/LegalPage';
 
 export const metadata: Metadata = { title: 'Terms of service', alternates: { canonical: '/terms' } };
 
@@ -11,6 +11,7 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>EVShare is an online marketplace, run by {COMPANY} (“EVShare”, “we”, “us”), that connects people who own electric vehicle chargers (“hosts”) with drivers who want to use them (“drivers”). It is available at charger.dbsgroup.io and in the EVShare apps.</p>
+        <p>{COMPANY_DETAILS}.</p>
         <p>These terms apply whenever you use EVShare. By creating an account or making or accepting a booking, you agree to them. If you don’t agree, please don’t use EVShare.</p>
         <p>EVShare is not a party to the arrangement between a host and a driver for using a charger. We provide the platform, take payments on the host’s behalf through our payment partner, and help resolve problems.</p>
       </>

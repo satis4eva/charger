@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { COMPANY, LegalPage, SUPPORT_EMAIL, type LegalSection } from '@/components/LegalPage';
+import { COMPANY, COMPANY_DETAILS, LegalPage, SUPPORT_EMAIL, type LegalSection } from '@/components/LegalPage';
 
 export const metadata: Metadata = { title: 'Privacy policy', alternates: { canonical: '/privacy' } };
 
@@ -8,7 +8,7 @@ const sections: LegalSection[] = [
     id: 'who',
     h: 'Who we are',
     body: (
-      <p>EVShare is run by {COMPANY}, which is the data controller for the personal information described here. You can contact us about privacy at {SUPPORT_EMAIL}.</p>
+      <p>EVShare is run by {COMPANY_DETAILS}. {COMPANY} is the data controller for the personal information described here. You can contact us about privacy at {SUPPORT_EMAIL}, or write to us at our registered office.</p>
     ),
   },
   {

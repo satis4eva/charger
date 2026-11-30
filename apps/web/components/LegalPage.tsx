@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 export const COMPANY = 'Digital Bot Solutions Ltd';
+export const COMPANY_DETAILS = 'Digital Bot Solutions Ltd, a company registered in England and Wales (company number 14470283), registered office 434 Alexandra Avenue, Harrow, England, HA2 9TW';
 export const SUPPORT_EMAIL = 'support@dbsgroup.io';
 
 export type LegalSection = { id: string; h: string; body: ReactNode };

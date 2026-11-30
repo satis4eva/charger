@@ -47,7 +47,10 @@ export function Footer() {
       </div>
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-6xl flex-col justify-between gap-2 px-4 py-5 text-xs text-brand-200 md:flex-row">
-          <span>© {new Date().getFullYear()} EVShare. <Link href="/terms">Terms</Link> · <Link href="/privacy">Privacy</Link></span>
+          <span>
+            © {new Date().getFullYear()} EVShare. <Link href="/terms">Terms</Link> · <Link href="/privacy">Privacy</Link>
+            <span className="mt-1 block text-xs opacity-80">EVShare is operated by Digital Bot Solutions Ltd, registered in England and Wales, company number 14470283. Registered office: 434 Alexandra Avenue, Harrow, England, HA2 9TW.</span>
+          </span>
           <a href="https://dbsgroup.io" className="hover:text-white">Powered by dbsgroup.io</a>
         </div>
       </div>
