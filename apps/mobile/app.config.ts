@@ -12,7 +12,7 @@ const config: ExpoConfig = {
   icon: './assets/icon.png',
   splash: { image: './assets/splash.png', resizeMode: 'contain', backgroundColor: '#0b6b4f' },
   ios: {
-    bundleIdentifier: 'io.dbsgroup.charger',
+    bundleIdentifier: 'io.dbsgroup.evshare',
     supportsTablet: false,
     config: { googleMapsApiKey: process.env.GOOGLE_MAPS_IOS_KEY },
     infoPlist: {
@@ -22,7 +22,7 @@ const config: ExpoConfig = {
     },
   },
   android: {
-    package: 'io.dbsgroup.charger',
+    package: 'io.dbsgroup.evshare',
     googleServicesFile: './google-services.json',
     adaptiveIcon: { foregroundImage: './assets/adaptive-icon.png', backgroundColor: '#0b6b4f' },
     config: { googleMaps: { apiKey: process.env.GOOGLE_MAPS_ANDROID_KEY } },
