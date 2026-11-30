@@ -317,7 +317,16 @@ export class PublicChargersService implements OnApplicationBootstrap {
       this.prisma.platformSetting.findUnique({ where: { key: 'publicChargers.lastImport' } }),
     ]);
     const c = counts[0]!;
-    return { total: Number(c.total), areas: Number(c.areas), regions: Number(c.regions), lastImport: (last?.value as { at?: string } | undefined)?.at ?? null };
+    const providers = await this.prisma.$queryRaw<Array<{ provider: string | null; licence: string | null; count: bigint }>>`
+      SELECT "dataProvider" AS provider, "dataLicence" AS licence, COUNT(*)::bigint AS count FROM "PublicCharger"
+      GROUP BY 1, 2 ORDER BY count DESC`;
+    return {
+      total: Number(c.total),
+      areas: Number(c.areas),
+      regions: Number(c.regions),
+      lastImport: (last?.value as { at?: string } | undefined)?.at ?? null,
+      providers: providers.map((p) => ({ provider: p.provider ?? 'Open Charge Map contributors', licence: p.licence, count: Number(p.count) })),
+    };
   }
 
   async regions() {

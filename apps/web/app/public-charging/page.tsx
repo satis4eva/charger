@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 type Region = { region: string; slug: string; count: number; areas: number };
-type Stats = { total: number; areas: number; regions: number; lastImport: string | null };
+type Stats = { total: number; areas: number; regions: number; lastImport: string | null; providers?: Array<{ provider: string; licence: string | null; count: number }> };
 type Area = { area: string; slug: string; region: string; regionSlug: string; count: number };
 
 export default async function PublicChargingPage() {
@@ -89,7 +89,19 @@ export default async function PublicChargingPage() {
           records keep their original provider’s open licence, shown on each charge point page. We refresh the data every night.
           Details can be out of date, so check the charger or the operator’s app before you travel. Spotted a mistake? Use the “Report a change” link on the charge point page.
         </p>
-        <p className="mt-2 text-brand-800">
+        {stats?.providers && stats.providers.length > 0 && (
+          <>
+            <h3 className="mt-4 font-semibold">Data providers and licences</h3>
+            <ul className="mt-2 space-y-1">
+              {stats.providers.map((p) => (
+                <li key={`${p.provider}-${p.licence}`}>
+                  {p.provider}{p.licence ? ` — ${p.licence}` : ''} <span className="text-brand-700">({p.count.toLocaleString('en-GB')} points)</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        <p className="mt-4 text-brand-800">
           {PUBLIC_DATA_ATTRIBUTION}.{stats?.lastImport && ` Last updated ${new Date(stats.lastImport).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.`}
         </p>
       </section>

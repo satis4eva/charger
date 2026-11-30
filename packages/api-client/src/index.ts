@@ -306,7 +306,7 @@ export function createApi(opts: { baseUrl: string; tokens: TokenStore; onSignedO
     publicChargers: {
       search: (q: { lat: number; lng: number; radiusM?: number; connector?: Connector; minPowerKw?: number; limit?: number }) => get<PublicChargerCard[]>('/public-chargers/search', q),
       get: (id: string) => get<PublicChargerDetail>(`/public-chargers/${encodeURIComponent(id)}`),
-      stats: () => get<{ total: number; areas: number; regions: number; lastImport: string | null }>('/public-chargers/stats'),
+      stats: () => get<{ total: number; areas: number; regions: number; lastImport: string | null; providers: Array<{ provider: string; licence: string | null; count: number }> }>('/public-chargers/stats'),
       regions: () => get<Array<{ region: string; slug: string; count: number; areas: number }>>('/public-chargers/regions'),
       region: (slug: string) => get<{ region: string; slug: string; total: number; areas: Array<{ area: string; slug: string; count: number; rapid: number }> }>(`/public-chargers/regions/${slug}`),
       areas: () => get<Array<{ area: string; slug: string; region: string; regionSlug: string; count: number }>>('/public-chargers/areas'),
