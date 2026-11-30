@@ -2,6 +2,7 @@ import type { BookingStatus } from '@charger/core';
 import { BOOKING_STATUS_LABEL } from '@charger/api-client';
 import clsx from 'clsx';
 import type { ReactNode } from 'react';
+import { PhoneVerify } from './PhoneVerify';
 
 const STATUS_STYLE: Record<BookingStatus, string> = {
   REQUESTED: 'bg-amber-50 text-amber-800',
@@ -39,6 +40,11 @@ export function ErrorNote({ error }: { error: unknown }) {
       <p className="font-medium">{e.message ?? 'Something went wrong.'}</p>
       {e.details?.missing && (
         <ul className="mt-1 list-disc pl-5">{e.details.missing.map((m) => <li key={m}>{m}</li>)}</ul>
+      )}
+      {e.details?.missing?.some((m) => /phone/i.test(m)) && (
+        <div className="mt-3 rounded-lg bg-white p-3 text-ink">
+          <PhoneVerify />
+        </div>
       )}
       {e.details?.errors && (
         <ul className="mt-1 list-disc pl-5">{e.details.errors.map((m) => <li key={m.field}>{m.field}: {m.message}</li>)}</ul>

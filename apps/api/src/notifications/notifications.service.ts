@@ -97,7 +97,11 @@ export class NotificationsService {
       headers: { Authorization: `Basic ${auth}`, 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({ To: to, From: e.TWILIO_FROM, Body: body }),
     });
-    if (!res.ok) throw new Error(`Twilio failed: ${res.status}`);
+    if (!res.ok) {
+      const detail = await res.json().catch(() => ({}) as { code?: number; message?: string });
+      this.log.warn(`Twilio refused SMS to ${to.slice(0, 5)}…: ${res.status} ${detail.code ?? ''} ${detail.message ?? ''}`);
+      throw new Error(`Twilio failed: ${res.status} ${detail.code ?? ''}`);
+    }
   }
 }
 

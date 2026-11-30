@@ -33,6 +33,7 @@ export default function RootLayout() {
           <Stack.Screen name="qr/[token]" options={{ title: 'Charger' }} />
           <Stack.Screen name="public/[id]" options={{ title: 'Charge point' }} />
           <Stack.Screen name="vehicles" options={{ title: 'Your cars' }} />
+          <Stack.Screen name="verify-phone" options={{ title: 'Verify your phone' }} />
         </Stack>
       </AuthProvider>
     </SafeAreaProvider>

@@ -30,7 +30,12 @@ export default function Account() {
       <Card>
         <Text style={s.h2}>{user.firstName} {user.lastName}</Text>
         <Text style={s.soft}>{user.email}</Text>
-        <Text style={s.soft}>{user.phone ?? 'No phone number'}{user.phone && !user.phoneVerified ? ' (not verified)' : ''}</Text>
+        <Text style={s.soft}>{user.phone ?? 'No phone number'}{user.phone && user.phoneVerified ? ' ✓' : ''}</Text>
+        {!user.phoneVerified && (
+          <Pressable onPress={() => router.push('/verify-phone')} style={{ marginTop: 8, backgroundColor: colors.warnSoft, borderRadius: 10, padding: 10 }}>
+            <Text style={{ color: colors.warn, fontWeight: '700' }}>Verify your phone number →</Text>
+          </Pressable>
+        )}
         {user.referralCode && <Text style={[s.faint, { marginTop: 6 }]}>Invite friends with code {user.referralCode}</Text>}
       </Card>
       <Card style={{ paddingVertical: 0 }}>

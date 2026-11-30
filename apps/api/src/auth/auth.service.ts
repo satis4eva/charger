@@ -66,7 +66,11 @@ export class AuthService {
     if (recent >= 3) throw new HttpException('Too many codes requested. Please wait 10 minutes.', HttpStatus.TOO_MANY_REQUESTS);
     const code = sixDigitCode();
     await this.prisma.otpCode.create({ data: { target, purpose, codeHash: sha256(code), expiresAt: new Date(Date.now() + 10 * 60_000) } });
-    await this.notify.sendSms(target, `Your EVShare code is ${code}. It expires in 10 minutes.`);
+    try {
+      await this.notify.sendSms(target, `Your EVShare code is ${code}. It expires in 10 minutes.`);
+    } catch {
+      throw new HttpException('We couldn’t send a text to that number right now. Check the number, or try again in a few minutes.', HttpStatus.BAD_GATEWAY);
+    }
     return { sent: true };
   }
 
