@@ -35,6 +35,8 @@ const config: ExpoConfig = {
     ['expo-location', { locationWhenInUsePermission: 'EVShare uses your location to find chargers near you and to check you in.' }],
     ['expo-camera', { cameraPermission: 'EVShare uses the camera for dashboard photos and QR codes.' }],
     ['expo-notifications', { color: '#0b6b4f' }],
+    // Google Play requires new apps to target Android API level 36.
+    ['expo-build-properties', { android: { compileSdkVersion: 35, targetSdkVersion: 36, buildToolsVersion: '35.0.0' } }],
   ],
   extra: {
     // Without a Google Maps key the Android map would crash the app, so the Find tab shows a list instead.
