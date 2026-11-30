@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { AvailabilityEditor, cleanDraft, DetailsFields, emptyDraft, PhotosField, PricingFields, type ListingDraft } from '@/components/ChargerForm';
+import { SmartCharger } from '@/components/SmartCharger';
 import { ErrorNote, PageTitle } from '@/components/ui';
 import { api } from '@/lib/api';
 import { RequireAuth } from '@/lib/auth';
@@ -92,6 +93,8 @@ function Manage() {
         <AvailabilityEditor rules={rules} onChange={setRules} />
         <button className="btn-primary mt-4" onClick={save('Availability', () => api.host.setAvailability(c.id, rules))}>Save availability</button>
       </section>
+
+      <SmartCharger chargerId={c.id} />
 
       <section className="card grid gap-6 p-6 md:grid-cols-[180px_1fr]">
         <img src={qrUrl} alt="QR code sticker" className="h-44 w-44 rounded-xl border border-ink/10" />

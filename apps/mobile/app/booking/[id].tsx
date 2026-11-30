@@ -75,6 +75,18 @@ export default function BookingScreen() {
       }
     });
 
+  /** Smart charger: no photos, EVShare starts and stops the charger and reads its meter. */
+  const smartStep = (step: 'start' | 'end') =>
+    run(async () => {
+      if (step === 'start') {
+        const r = await api.bookings.start(id, {});
+        if (!r.remoteStarted) Alert.alert('Charging started', 'If the charger hasn’t started, check the cable is plugged in firmly.');
+      } else {
+        const r = await api.bookings.end(id, {});
+        Alert.alert('Charging complete', `${r.kwh} kWh measured by the charger · you paid ${formatGBP(r.split.driverTotalPence)}`);
+      }
+    });
+
   const submitPercent = () =>
     run(async () => {
       if (!percentPrompt) return;
@@ -129,16 +141,31 @@ export default function BookingScreen() {
       {!isHost && b.status === 'CHECKED_IN' && !percentPrompt && (
         <Card style={{ gap: 8 }}>
           <Text style={s.h2}>Start charging</Text>
-          <Text style={s.soft}>Plug in, then take a photo of your dashboard showing the battery %.</Text>
-          <Button title="Photograph dashboard & start" loading={busy} onPress={() => photoStep('start')} />
+          {b.charger.smart ? (
+            <>
+              <Text style={s.soft}>This is a smart charger: plug in and tap start. It measures the energy, so no photos are needed.</Text>
+              <Button title="Start charging" loading={busy} onPress={() => smartStep('start')} />
+            </>
+          ) : (
+            <>
+              <Text style={s.soft}>Plug in, then take a photo of your dashboard showing the battery %.</Text>
+              <Button title="Photograph dashboard & start" loading={busy} onPress={() => photoStep('start')} />
+            </>
+          )}
         </Card>
       )}
 
       {!isHost && b.status === 'CHARGING' && !percentPrompt && (
         <Card style={{ gap: 8 }}>
           <Text style={s.h2}>Charging since {b.session?.startedAt ? fmtTime(b.session.startedAt) : ''}</Text>
-          <Text style={s.soft}>Started at {b.session?.startPercent}%. Please finish by {fmtTime(b.end)} to avoid an overstay fee.</Text>
-          <Button title="Unplugged? Photograph dashboard & finish" loading={busy} onPress={() => photoStep('end')} />
+          <Text style={s.soft}>
+            {b.session?.startPercent != null ? `Started at ${b.session.startPercent}%. ` : ''}Please finish by {fmtTime(b.end)} to avoid an overstay fee.
+          </Text>
+          {b.charger.smart ? (
+            <Button title="Finish charging" loading={busy} onPress={() => smartStep('end')} />
+          ) : (
+            <Button title="Unplugged? Photograph dashboard & finish" loading={busy} onPress={() => photoStep('end')} />
+          )}
         </Card>
       )}
 

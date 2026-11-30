@@ -136,6 +136,8 @@ export interface BookingDetail extends BookingListItem {
     photos: string[];
     connector: Connector;
     powerKw: number;
+    /** A smart charger is connected: no dashboard photos needed. */
+    smart?: boolean;
     host: HostSummary;
     town: string;
     address: string | null;
@@ -326,7 +328,7 @@ export function createApi(opts: { baseUrl: string; tokens: TokenStore; onSignedO
       get: (id: string) => get<BookingDetail>(`/bookings/${id}`),
       cancel: (id: string, reason?: string) => post<{ ok: boolean; feePence: number }>(`/bookings/${id}/cancel`, { reason }),
       checkIn: (id: string, b: { lat?: number; lng?: number; accuracyM?: number; qrToken?: string }) => post(`/bookings/${id}/session/check-in`, b),
-      start: (id: string, b: { photoUrl: string; percent?: number }) => post<{ ok: boolean; startPercent: number; readFromPhoto: boolean }>(`/bookings/${id}/session/start`, b),
+      start: (id: string, b: { photoUrl?: string; percent?: number }) => post<{ ok: boolean; startPercent: number | null; readFromPhoto: boolean; smartCharger?: boolean; remoteStarted?: boolean }>(`/bookings/${id}/session/start`, b),
       end: (id: string, b: { photoUrl?: string; percent?: number }) => post<{ ok: boolean; kwh: number; split: { driverTotalPence: number; hostNetPence: number } }>(`/bookings/${id}/session/end`, b),
       messages: (id: string) => get<Message[]>(`/bookings/${id}/messages`),
       sendMessage: (id: string, body: string, attachments?: string[]) => post<Message>(`/bookings/${id}/messages`, { body, attachments }),
@@ -345,6 +347,9 @@ export function createApi(opts: { baseUrl: string; tokens: TokenStore; onSignedO
       addBlackout: (id: string, b: { start: string; end: string; reason?: string }) => post(`/host/chargers/${id}/blackouts`, b),
       publish: (id: string) => post<HostCharger>(`/host/chargers/${id}/publish`),
       pause: (id: string) => post<HostCharger>(`/host/chargers/${id}/pause`),
+      smartStatus: (id: string) => get<SmartChargerStatus>(`/host/chargers/${id}/ocpp`),
+      connectSmart: (id: string) => post<{ url: string; identity: string; password: string }>(`/host/chargers/${id}/ocpp`),
+      disconnectSmart: (id: string) => del(`/host/chargers/${id}/ocpp`),
       bookings: (scope: 'requests' | 'upcoming' | 'past') => get<BookingListItem[]>('/host/bookings', { scope }),
       approve: (id: string) => post<BookingDetail>(`/host/bookings/${id}/approve`),
       decline: (id: string, reason?: string) => post(`/host/bookings/${id}/decline`, { reason }),
@@ -398,6 +403,22 @@ export const BOOKING_STATUS_LABEL: Record<BookingStatus, string> = {
   DISPUTED: 'Query open',
   SETTLED: 'Paid',
 };
+
+// ---- Smart chargers (OCPP) ----
+export type SmartChargerStatus =
+  | { enabled: false }
+  | {
+      enabled: true;
+      url: string;
+      identity: string;
+      connected: boolean;
+      online: boolean;
+      lastSeenAt: string | null;
+      status: string | null;
+      vendor: string | null;
+      model: string | null;
+      charging: { since: string; kwh: number; powerKw: number | null } | null;
+    };
 
 // ---- Community map ----
 export type CommunityPoint = { kind: 'host' | 'driver'; id: string; lat: number; lng: number; label: string; detail: string; chargerId?: string };

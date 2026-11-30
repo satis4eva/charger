@@ -34,7 +34,7 @@ Everything below is optional for local development: each integration logs instea
 | # | API / service | What for | Key / setting |
 |---|---|---|---|
 | 18 | **Smart-charger aggregator API** (e.g. Enode) | Remote start/stop and exact kWh from Ohme, Zappi, Easee, Wallbox, Hypervolt and others | `ENODE_CLIENT_ID`, `ENODE_CLIENT_SECRET` |
-| 19 | **OCPP 1.6J** (open protocol, no vendor) | Business and car-park chargers talk directly to EVShare | EVShare runs its own OCPP server |
+| 19 | **OCPP 1.6J** (open protocol, no vendor) | Smart chargers connect to `wss://api.charger.dbsgroup.io/ocpp/<id>` with Basic auth: exact kWh, remote start/stop, live power. Hosts set it up on the charger page (`/v1/host/chargers/:id/ocpp`) | EVShare runs its own OCPP server; nothing to buy |
 | 20 | **Open Charge Map API** | Public charge points on the map, `/public-charging` region and town pages (nightly import, `OCM_API_KEY`; staff can refresh with `POST /v1/public-chargers/import`) | free key from openchargemap.org (sign in → My profile → API keys) |
 | 21 | **HMRC digital platform reporting** | Yearly seller-earnings report (export already built: `GET /v1/admin/reports/seller-earnings`) | HMRC online service |
 

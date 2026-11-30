@@ -19,6 +19,7 @@ import { PrismaService } from '../common/prisma.service';
 import { bookingRef } from '../common/util';
 import { toCorePricing } from '../chargers/chargers.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import { OcppService } from '../ocpp/ocpp';
 import { PaymentsService } from '../payments/payments.service';
 import { PAYMENT_PROVIDER, type PaymentProvider } from '../payments/provider';
 import { WalletService } from '../payments/wallet.service';
@@ -49,6 +50,7 @@ export class BookingsService {
     private readonly wallet: WalletService,
     private readonly notify: NotificationsService,
     @Inject(PAYMENT_PROVIDER) private readonly provider: PaymentProvider,
+    private readonly ocpp: OcppService,
   ) {}
 
   /** Price shown before booking: estimate, fees and the amount that will be held. */
@@ -343,6 +345,7 @@ export class BookingsService {
         connector: charger.connector,
         powerKw: charger.powerKw,
         qrEnabled: true,
+        smart: this.ocpp.connected(charger.ocppId),
         host: charger.host,
         town: charger.town,
         address: revealed || isHost ? [charger.addressLine1, charger.addressLine2, charger.town, charger.postcode].filter(Boolean).join(', ') : null,
