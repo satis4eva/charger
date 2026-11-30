@@ -242,6 +242,13 @@ model Charger {
   approvalHours    Int                                   @default(2)
   qrToken          String                                @unique @default(cuid())
   smartDeviceId    String? // charger API device id (Phase 2)
+  ocppId           String?  @unique // charge point identity in the OCPP URL
+  ocppLastSeenAt   DateTime?
+  ocppStatus       String? // last StatusNotification, e.g. Available, Charging
+  ocppVendor       String?
+  ocppModel        String?
+  ocppTransactions OcppTransaction[]
+  ocppCredential   OcppCredential?
   energySource     String? // e.g. "Solar + green tariff"
   hasPermission    Boolean                               @default(false) // owner or landlord permission confirmed
   ratingAvg        Float?
@@ -587,4 +594,34 @@ model ChargingRequest {
   updatedAt DateTime @default(now()) @updatedAt
 
   @@index([lat, lng])
+}
+
+/// A charging transaction reported by a smart charger over OCPP 1.6J. The id is the integer
+/// transactionId the charger quotes back. Meter readings are in Wh.
+model OcppTransaction {
+  id           Int       @id @default(autoincrement())
+  chargerId    String
+  charger      Charger   @relation(fields: [chargerId], references: [id], onDelete: Cascade)
+  bookingId    String?
+  connectorId  Int
+  idTag        String
+  meterStartWh Int
+  lastMeterWh  Int?
+  meterStopWh  Int?
+  powerW       Float?
+  startedAt    DateTime
+  stoppedAt    DateTime?
+  stopReason   String?
+  createdAt    DateTime  @default(now())
+
+  @@index([chargerId, stoppedAt])
+  @@index([bookingId])
+}
+
+/// The charger's OCPP password, kept apart from the charger so it is never returned with it.
+model OcppCredential {
+  chargerId  String   @id
+  charger    Charger  @relation(fields: [chargerId], references: [id], onDelete: Cascade)
+  secretHash String // sha256 of a random password
+  createdAt  DateTime @default(now())
 }

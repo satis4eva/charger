@@ -8,7 +8,7 @@ import { SessionsService } from './sessions.service';
 const checkInSchema = z
   .object({ lat: z.number().optional(), lng: z.number().optional(), accuracyM: z.number().min(0).optional(), qrToken: z.string().optional() })
   .refine((b) => b.qrToken || (b.lat !== undefined && b.lng !== undefined), 'Send your location or scan the QR code');
-const startSchema = z.object({ photoUrl: z.string().url(), percent: z.number().int().min(0).max(100).optional() });
+const startSchema = z.object({ photoUrl: z.string().url().optional(), percent: z.number().int().min(0).max(100).optional() });
 const endSchema = z.object({ photoUrl: z.string().url().optional(), percent: z.number().int().min(0).max(100).optional() });
 
 @ApiTags('sessions')

@@ -21,6 +21,7 @@ import { UploadsController } from './community/uploads.controller';
 import { IntegrationsModule } from './integrations/integrations.service';
 import { JobsService } from './jobs/jobs.service';
 import { NotificationsModule } from './notifications/notifications.service';
+import { OcppController, OcppService } from './ocpp/ocpp';
 import { PaymentsModule } from './payments/payments.module';
 import { PublicChargersController, PublicChargersService } from './public-chargers/public-chargers';
 import { SessionsController } from './sessions/sessions.controller';
@@ -63,6 +64,7 @@ class HealthController {
     AdminController,
     PublicChargersController,
     CommunityMapController,
+    OcppController,
   ],
   providers: [
     AuthService,
@@ -74,6 +76,7 @@ class HealthController {
     JobsService,
     PublicChargersService,
     CommunityMapService,
+    OcppService,
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_FILTER, useClass: ErrorsFilter },

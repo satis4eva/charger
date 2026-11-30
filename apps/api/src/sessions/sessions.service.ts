@@ -15,6 +15,7 @@ import { PrismaService } from '../common/prisma.service';
 import { pricingFromSnapshot } from '../bookings/bookings.service';
 import { IntegrationsService } from '../integrations/integrations.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import { OcppService } from '../ocpp/ocpp';
 import { PAYMENT_PROVIDER, type PaymentProvider } from '../payments/provider';
 import { WalletService } from '../payments/wallet.service';
 
@@ -30,6 +31,7 @@ export class SessionsService {
     private readonly wallet: WalletService,
     private readonly notify: NotificationsService,
     @Inject(PAYMENT_PROVIDER) private readonly provider: PaymentProvider,
+    private readonly ocpp: OcppService,
   ) {}
 
   private async driverBooking(driverId: string, bookingId: string) {
@@ -65,22 +67,34 @@ export class SessionsService {
     return { ok: true };
   }
 
-  /** Start: photo of the dashboard. Battery % is read from the photo when possible, else typed by the driver. */
-  async start(driverId: string, bookingId: string, input: { photoUrl: string; percent?: number }) {
+  /**
+   * Start: photo of the dashboard, battery % read from it or typed. With a smart charger connected
+   * over OCPP the photo is optional: the charger meters the energy and is started remotely.
+   */
+  async start(driverId: string, bookingId: string, input: { photoUrl?: string; percent?: number }) {
     const b = await this.driverBooking(driverId, bookingId);
     const to = nextStatus(b.status, 'START');
-    const readPercent = await this.integrations.readBatteryPercent(input.photoUrl).catch(() => null);
-    const percent = input.percent ?? readPercent;
-    if (percent === null || percent === undefined) {
+    const smart = this.ocpp.connected(b.charger.ocppId);
+    if (!input.photoUrl && !smart) throw new BadRequestException({ message: 'Take a photo of your dashboard to start.', code: 'PHOTO_NEEDED' });
+    const readPercent = input.photoUrl ? await this.integrations.readBatteryPercent(input.photoUrl).catch(() => null) : null;
+    const percent = input.percent ?? readPercent ?? null;
+    if (percent === null && !smart) {
       throw new BadRequestException({ message: 'We could not read the battery level from the photo. Please type it in.', code: 'PERCENT_NEEDED' });
     }
     await this.move(bookingId, b.status, to, driverId);
     await this.prisma.session.update({
       where: { bookingId },
-      data: { startedAt: new Date(), startPhotoUrl: input.photoUrl, startPercent: percent, meterSource: b.charger.smartDeviceId ? 'CHARGER_API' : 'PHOTO' },
+      data: { startedAt: new Date(), startPhotoUrl: input.photoUrl, startPercent: percent, meterSource: smart || b.charger.smartDeviceId ? 'CHARGER_API' : 'PHOTO' },
     });
-    await this.notify.notify(b.charger.hostId, { type: 'SESSION_STARTED', title: 'Charging started', body: `${b.vehicle.registration} started charging at ${percent}%.`, data: { bookingId } });
-    return { ok: true, startPercent: percent, readFromPhoto: input.percent === undefined };
+    let remoteStarted = false;
+    if (smart) remoteStarted = await this.ocpp.remoteStart(b.charger.ocppId!, b.ref).catch(() => false);
+    await this.notify.notify(b.charger.hostId, {
+      type: 'SESSION_STARTED',
+      title: 'Charging started',
+      body: percent !== null ? `${b.vehicle.registration} started charging at ${percent}%.` : `${b.vehicle.registration} started charging.`,
+      data: { bookingId },
+    });
+    return { ok: true, startPercent: percent, readFromPhoto: input.percent === undefined && readPercent !== null, smartCharger: smart, remoteStarted };
   }
 
   /** End: photo again, work out kWh and price, take payment, put the host's share in their wallet as pending. */
@@ -91,13 +105,23 @@ export class SessionsService {
     const to = nextStatus(b.status, 'END');
     const endedAt = new Date();
 
+    // A smart charger's meter beats a photo: stop it remotely and bill what it measured.
+    let metered = input.kwh;
+    if (metered === undefined) {
+      const m = await this.ocpp.meteredKwh(bookingId);
+      if (m) {
+        if (m.running && b.charger.ocppId) await this.ocpp.remoteStop(b.charger.ocppId, m.running.id).catch(() => false);
+        metered = m.kwh;
+      }
+    }
+
     let endPercent = input.percent;
     if (endPercent === undefined && input.photoUrl) endPercent = (await this.integrations.readBatteryPercent(input.photoUrl).catch(() => null)) ?? undefined;
-    if (endedBy === 'DRIVER' && input.kwh === undefined && endPercent === undefined) {
+    if (endedBy === 'DRIVER' && metered === undefined && endPercent === undefined) {
       throw new BadRequestException({ message: 'We could not read the battery level from the photo. Please type it in.', code: 'PERCENT_NEEDED' });
     }
 
-    const kwh = input.kwh ?? this.kwhFor(b, endPercent, endedAt);
+    const kwh = metered ?? this.kwhFor(b, endPercent, endedAt);
     const rule = pricingFromSnapshot(b);
     const breakdown = priceSession(rule, { bookedStart: b.start, bookedEnd: b.end, startedAt: b.session.startedAt, endedAt, kwh });
     const fees = b.feeSnapshot as unknown as FeeConfig;
@@ -111,6 +135,7 @@ export class SessionsService {
         endPhotoUrl: input.photoUrl,
         endPercent,
         kwh,
+        ...(metered !== undefined && input.kwh === undefined ? { meterSource: 'CHARGER_API' as const } : {}),
         chargePence: breakdown.totalPence,
         breakdown: breakdown as unknown as Prisma.InputJsonValue,
         settleAfter: new Date(endedAt.getTime() + AUTO_SETTLE_HOURS * 3_600_000),

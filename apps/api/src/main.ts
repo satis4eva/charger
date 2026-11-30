@@ -8,6 +8,7 @@ import helmet from 'helmet';
 import { raw } from 'express';
 import { UPLOAD_DIR } from './community/uploads.controller';
 import { AppModule } from './app.module';
+import { OcppService } from './ocpp/ocpp';
 import { env } from './config';
 
 async function bootstrap() {
@@ -30,6 +31,9 @@ async function bootstrap() {
     new DocumentBuilder().setTitle('EVShare API').setDescription('Peer-to-peer EV charger sharing — DBS Group').setVersion('1.0').addBearerAuth().build(),
   );
   SwaggerModule.setup('docs', app, docs);
+
+  // Smart chargers (OCPP 1.6J) connect on the same port: wss://<api>/ocpp/<identity>
+  app.get(OcppService).attach(app.getHttpServer());
 
   await app.listen(e.PORT, '0.0.0.0');
   Logger.log(`EVShare API on http://localhost:${e.PORT} — docs at /docs (payments: ${e.PAYMENT_PROVIDER})`, 'Bootstrap');

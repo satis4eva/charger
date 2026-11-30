@@ -35,6 +35,15 @@ jobs:
           pnpm --filter @charger/web build
       - name: Database migrations apply cleanly
         run: pnpm --filter @charger/api exec prisma migrate deploy
+      - name: Smart chargers (OCPP) end to end
+        working-directory: apps/api
+        env:
+          PORT: "4000"
+          PUBLIC_API_URL: http://localhost:4000
+          PUBLIC_CHARGERS_IMPORT: "off"
+        run: |
+          node dist/main.js > /tmp/api.log 2>&1 &
+          node test/ocpp-e2e.mjs || { echo "--- API log ---"; cat /tmp/api.log; exit 1; }
 
   mobile:
     runs-on: ubuntu-latest
