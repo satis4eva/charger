@@ -32,7 +32,9 @@ export class SessionsService {
     private readonly notify: NotificationsService,
     @Inject(PAYMENT_PROVIDER) private readonly provider: PaymentProvider,
     private readonly ocpp: OcppService,
-  ) {}
+  ) {
+    this.ocpp.onStopped = (bookingId, kwh) => this.end('system', bookingId, { kwh }, 'SYSTEM');
+  }
 
   private async driverBooking(driverId: string, bookingId: string) {
     const b = await this.prisma.booking.findUnique({ where: { id: bookingId }, include: { charger: true, vehicle: true, session: true, payment: true, driver: true } });

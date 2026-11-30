@@ -2,7 +2,6 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import type { IncomingMessage, Server } from 'node:http';
 import type { Duplex } from 'node:stream';
 import { Controller, Delete, Get, HttpCode, Injectable, Logger, NotFoundException, type OnModuleDestroy, Param, Post } from '@nestjs/common';
-import { ModuleRef } from '@nestjs/core';
 import { ApiTags } from '@nestjs/swagger';
 import { WebSocket, WebSocketServer } from 'ws';
 import { CurrentUser, Roles, type AuthUser } from '../common/auth';
@@ -48,11 +47,10 @@ export class OcppService implements OnModuleDestroy {
   private readonly log = new Logger('OCPP');
   private readonly conns = new Map<string, Conn>(); // by identity
   private wss?: WebSocketServer;
+  /** Set by SessionsService: ends a booking with the metered kWh when the charger stops. */
+  onStopped?: (bookingId: string, kwh: number) => Promise<unknown>;
 
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly moduleRef: ModuleRef,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   /** Called from main.ts with the HTTP server, so chargers share the API's port and TLS. */
   attach(server: Server) {
@@ -233,9 +231,8 @@ export class OcppService implements OnModuleDestroy {
   private async finishBooking(bookingId: string, kwh: number) {
     const b = await this.prisma.booking.findUnique({ where: { id: bookingId }, select: { status: true, session: { select: { startedAt: true } } } });
     if (b?.status !== 'CHARGING' || !b.session?.startedAt) return;
-    const { SessionsService } = await import('../sessions/sessions.service');
-    const sessions = this.moduleRef.get(SessionsService, { strict: false });
-    await sessions.end('system', bookingId, { kwh: Math.max(0, Math.round(kwh * 100) / 100) }, 'SYSTEM').catch((e: Error) => this.log.warn(`Auto-end ${bookingId}: ${e.message}`));
+    if (!this.onStopped) return;
+    await this.onStopped(bookingId, Math.max(0, Math.round(kwh * 100) / 100)).catch((e: Error) => this.log.warn(`Auto-end ${bookingId}: ${e.message}`));
   }
 
   // ---------- Used by sessions ----------
