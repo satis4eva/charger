@@ -1,0 +1,18 @@
+name: OCPP live check
+
+# Checks the live server answers OCPP charger connections (expects 401 for a made-up charger).
+on: workflow_dispatch
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: npm i ws@8 --silent --no-save
+      - run: |
+          node -e '
+          const { WebSocket } = require("ws");
+          const ws = new WebSocket("wss://api.charger.dbsgroup.io/ocpp/EVSNOTREAL", "ocpp1.6", { headers: { Authorization: "Basic " + Buffer.from("EVSNOTREAL:x").toString("base64") } });
+          ws.on("unexpected-response", (_q, r) => { console.log("STATUS", r.statusCode, r.headers["www-authenticate"] || ""); process.exit(r.statusCode === 401 ? 0 : 1); });
+          ws.on("open", () => { console.log("OPENED (should not)"); process.exit(1); });
+          ws.on("error", (e) => { console.log("ERROR", e.message); process.exit(1); });
+          setTimeout(() => { console.log("TIMEOUT"); process.exit(1); }, 15000);'
