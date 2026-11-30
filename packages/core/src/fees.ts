@@ -1,9 +1,14 @@
 import { applyBps, assertPence, UK_VAT_BPS } from './money.ts';
 
 /**
- * Platform fee settings. Defaults match the spec proposal:
- * hosts pay 10% commission, drivers pay a 5% service fee (minimum 30p), both plus VAT.
- * Admins can change these per brand or per host in the admin console.
+ * Platform fee settings. Defaults: hosts pay a 3% commission, drivers pay a flat 50p booking
+ * fee per session, both plus VAT. DBS Group also earns the DPayments processing margin, so
+ * platform fees stay low.
+ *
+ * The driver fee is max(driverServiceBps × charge, driverServiceMinPence): set the percentage
+ * to 0 for a flat fee (the default), or use both for "x%, minimum y".
+ * Change them with FEE_HOST_COMMISSION_BPS (1–5% = 100–500), FEE_DRIVER_SERVICE_BPS and
+ * FEE_DRIVER_SERVICE_MIN_PENCE on the API.
  */
 export interface FeeConfig {
   hostCommissionBps: number;
@@ -13,9 +18,9 @@ export interface FeeConfig {
 }
 
 export const DEFAULT_FEES: FeeConfig = {
-  hostCommissionBps: 1000,
-  driverServiceBps: 500,
-  driverServiceMinPence: 30,
+  hostCommissionBps: 300,
+  driverServiceBps: 0,
+  driverServiceMinPence: 50,
   vatBps: UK_VAT_BPS,
 };
 

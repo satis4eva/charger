@@ -1,5 +1,5 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { env } from '../config';
+import { env, feeConfig } from '../config';
 import { Prisma, type Charger, type PricingRule as DbPricing } from '@prisma/client';
 import { ACTIVE_STATUSES, checkSlot, fuzzLocation, type PricingRule, type WeeklyRule } from '@charger/core';
 import { PrismaService } from '../common/prisma.service';
@@ -212,16 +212,18 @@ export class ChargersService {
 
   /**
    * Host rate calculator: suggests a per-kWh price from the host's own electricity cost.
-   * Covers the energy, the 10% commission and VAT on it, and leaves the host a margin,
+   * Covers the energy, the platform commission and VAT on it, and leaves the host a margin,
    * while staying well under typical public charging prices.
    */
   suggestPrice(input: { tariffPencePerKwh: number; marginPencePerKwh?: number }) {
     const margin = input.marginPencePerKwh ?? 10;
     const beforeCommission = input.tariffPencePerKwh + margin;
-    const suggested = Math.ceil(beforeCommission / (1 - 0.12)); // 10% commission + 20% VAT on it
+    const fees = feeConfig();
+    const keep = 1 - (fees.hostCommissionBps / 10_000) * (1 + fees.vatBps / 10_000); // e.g. 3% + VAT → keeps 96.4%
+    const suggested = Math.ceil(beforeCommission / keep);
     return {
       suggestedPencePerKwh: suggested,
-      hostKeepsPencePerKwh: Math.round(suggested * 0.88) - input.tariffPencePerKwh,
+      hostKeepsPencePerKwh: Math.round(suggested * keep) - input.tariffPencePerKwh,
       note: 'Public slow and fast chargers in the UK usually cost much more per kWh than home tariffs; pricing well below them fills bookings.',
     };
   }

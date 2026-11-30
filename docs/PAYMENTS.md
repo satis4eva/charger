@@ -53,4 +53,4 @@ Every movement is written to a double-entry ledger (`LedgerEntry` / `LedgerLine`
 | Payout fails | Reversed back to host available |
 | Refund | Refunds +amount ← host pending, platform revenue and VAT, in proportion |
 
-Worked example (35 kWh at 36p): driver pays £13.36, host gets £11.09, EVShare keeps £1.89 plus £0.38 VAT. This exact case is a test in `packages/core/test/core.test.ts`.
+Worked example with the default fees (3% host commission, flat 50p driver fee, both plus VAT; 35 kWh at 36p): driver pays £13.20, host gets £12.14, EVShare keeps £0.88 plus £0.18 VAT. DPayments also earns its processing margin on the £13.20. This exact case is a test in `packages/core/test/core.test.ts`.

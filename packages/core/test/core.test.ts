@@ -31,24 +31,32 @@ import {
 
 const d = (iso: string) => new Date(iso);
 
-test('fee split matches the worked example in the spec (35 kWh at 36p)', () => {
+test('fee split with default fees: 3% host commission, flat 50p driver fee (35 kWh at 36p)', () => {
   const s = splitPayment(1260);
-  assert.equal(s.driverFeeNetPence, 63);
-  assert.equal(s.driverFeeVatPence, 13);
-  assert.equal(s.driverTotalPence, 1336);
-  assert.equal(s.hostCommissionNetPence, 126);
-  assert.equal(s.hostCommissionVatPence, 25);
-  assert.equal(s.hostNetPence, 1109);
-  assert.equal(s.platformNetPence, 189);
-  assert.equal(s.vatPence, 38);
+  assert.equal(s.driverFeeNetPence, 50);
+  assert.equal(s.driverFeeVatPence, 10);
+  assert.equal(s.driverTotalPence, 1320);
+  assert.equal(s.hostCommissionNetPence, 38);
+  assert.equal(s.hostCommissionVatPence, 8);
+  assert.equal(s.hostNetPence, 1214);
+  assert.equal(s.platformNetPence, 88);
+  assert.equal(s.vatPence, 18);
   // every penny accounted for
   assert.equal(s.driverTotalPence, s.hostNetPence + s.platformNetPence + s.vatPence);
 });
 
-test('driver service fee has a 30p minimum', () => {
+test('flat driver fee is the same for a small session', () => {
   const s = splitPayment(200);
-  assert.equal(s.driverFeeNetPence, 30);
-  assert.equal(s.driverTotalPence, 200 + 30 + 6);
+  assert.equal(s.driverFeeNetPence, 50);
+  assert.equal(s.driverTotalPence, 200 + 50 + 10);
+});
+
+test('percentage driver fee with a minimum still works when configured', () => {
+  const fees = { hostCommissionBps: 1000, driverServiceBps: 500, driverServiceMinPence: 30, vatBps: 2000 };
+  const big = splitPayment(1260, fees);
+  assert.equal(big.driverFeeNetPence, 63);
+  assert.equal(big.hostNetPence, 1109);
+  assert.equal(splitPayment(200, fees).driverFeeNetPence, 30);
 });
 
 test('zero charge means zero fees', () => {
@@ -168,12 +176,12 @@ test('host approval window is shorter for bookings that start soon', () => {
 test('ledger: capture, settle, payout and refund all balance', () => {
   const split = splitPayment(1260);
   const lines = [...captureLines(split, 'host1')];
-  assert.equal(balance(lines, 'HOST_PENDING', 'host1'), 1109);
-  lines.push(...settleLines(1109, 'host1'));
+  assert.equal(balance(lines, 'HOST_PENDING', 'host1'), 1214);
+  lines.push(...settleLines(1214, 'host1'));
   assert.equal(balance(lines, 'HOST_PENDING', 'host1'), 0);
-  assert.equal(balance(lines, 'HOST_AVAILABLE', 'host1'), 1109);
+  assert.equal(balance(lines, 'HOST_AVAILABLE', 'host1'), 1214);
   lines.push(...payoutLines(1000, 'host1'));
-  assert.equal(balance(lines, 'HOST_AVAILABLE', 'host1'), 109);
+  assert.equal(balance(lines, 'HOST_AVAILABLE', 'host1'), 214);
   assertBalanced(lines);
   const refund = refundLines(split, 668, 'host1');
   assertBalanced(refund);
