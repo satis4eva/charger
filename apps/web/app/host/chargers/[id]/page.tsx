@@ -8,12 +8,10 @@ import { Suspense, useCallback, useEffect, useState } from 'react';
 import { AvailabilityEditor, cleanDraft, DetailsFields, emptyDraft, PhotosField, PricingFields, type ListingDraft } from '@/components/ChargerForm';
 import { ErrorNote, PageTitle } from '@/components/ui';
 import { api } from '@/lib/api';
-import { PhoneVerify } from '@/components/PhoneVerify';
-import { RequireAuth, useAuth } from '@/lib/auth';
+import { RequireAuth } from '@/lib/auth';
 
 function Manage() {
   const { id } = useParams<{ id: string }>();
-  const { user } = useAuth();
   const justLive = useSearchParams().get('live') === '1';
   const [c, setC] = useState<HostCharger | null>(null);
   const [draft, setDraft] = useState<ListingDraft>(emptyDraft);
@@ -50,13 +48,6 @@ function Manage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-10">
-      {user && !user.phoneVerified && c.status !== 'LIVE' && (
-        <section className="card border border-amber-200 bg-amber-50 p-5">
-          <h2 className="font-semibold text-amber-900">Verify your phone number to go live</h2>
-          <p className="mb-3 mt-1 text-sm text-amber-900">We text you about booking requests, and drivers need to know hosts are real. It takes a minute.</p>
-          <PhoneVerify />
-        </section>
-      )}
       <PageTitle
         title={c.title}
         subtitle={`${c.town} · ${c.status}`}

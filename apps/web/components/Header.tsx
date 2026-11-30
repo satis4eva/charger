@@ -35,7 +35,6 @@ export function Header() {
               {open && (
                 <div className="absolute right-0 mt-2 w-52 overflow-hidden rounded-xl border border-ink/10 bg-white py-1 shadow-card" onMouseLeave={() => setOpen(false)}>
                   <p className="px-4 py-2 text-xs text-ink-faint">{user.email}</p>
-                  {!user.phoneVerified && <Link href="/account/phone" className="block px-4 py-2 font-semibold text-amber-800 hover:bg-brand-50">Verify your phone</Link>}
                   <Link href="/account/vehicles" className="block px-4 py-2 hover:bg-brand-50">My vehicles</Link>
                   <Link href="/account/bookings" className="block px-4 py-2 hover:bg-brand-50">My bookings</Link>
                   {isHost && <Link href="/host/wallet" className="block px-4 py-2 hover:bg-brand-50">Earnings</Link>}

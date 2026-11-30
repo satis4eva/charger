@@ -1,4 +1,5 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { env } from '../config';
 import { Prisma, type Charger, type PricingRule as DbPricing } from '@prisma/client';
 import { ACTIVE_STATUSES, checkSlot, fuzzLocation, type PricingRule, type WeeklyRule } from '@charger/core';
 import { PrismaService } from '../common/prisma.service';
@@ -127,7 +128,7 @@ export class ChargersService {
     if (!c.availability.length) missing.push('Set when the charger is available');
     if (!c.photos.length) missing.push('Add at least one photo of the charger and parking space');
     if (!c.hasPermission) missing.push('Confirm you own the property or have permission');
-    if (!host.phoneVerified) missing.push('Verify your phone number');
+    if (env().REQUIRE_HOST_PHONE === 'on' && !host.phoneVerified) missing.push('Verify your phone number');
     if (!host.payoutsEnabled) missing.push('Set up payouts (ID check and bank account)');
     if (missing.length) throw new BadRequestException({ message: 'Your charger is not ready to go live yet.', missing });
     return this.prisma.charger.update({ where: { id }, data: { status: 'LIVE' } });

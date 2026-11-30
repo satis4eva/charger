@@ -96,7 +96,6 @@ function Wizard() {
             <p>Before your charger goes live we check:</p>
             <ul className="list-disc space-y-1 pl-5 text-ink-soft">
               <li>Price, photos and availability are set</li>
-              <li>Your phone number is verified</li>
               <li>Payouts are set up (ID check and bank account) so we can pay you</li>
             </ul>
             <p className="pt-2">If anything is missing we’ll tell you what to do.</p>

@@ -9,7 +9,7 @@ const FAQ: Array<[string, string, string?]> = [
   ['What if something goes wrong?', 'Raise a query within 24 hours of your session. The host’s payment is paused and our team decides within 48 hours, using both dashboard photos and your messages.'],
   ['Do I need my own cable?', 'For chargers listed as “Type 2 socket”, yes — bring your Type 2 cable. “Tethered” chargers have a cable attached.'],
   ['How do hosts get paid?', 'Earnings go into your EVShare wallet and become available 24 hours after each session. Withdraw any time from £5, or turn on automatic Monday payouts.', 'hosts'],
-  ['What do hosts need?', 'A charger installed by a qualified electrician, off-street parking you own or have permission to use, a verified phone number and a quick ID check for payouts.', 'hosts'],
+  ['What do hosts need?', 'A charger installed by a qualified electrician, off-street parking you own or have permission to use, and a quick ID check for payouts.', 'hosts'],
   ['Do hosts pay tax?', 'Earnings may count as trading income. HMRC’s trading allowance lets you earn up to £1,000 a year tax-free. We send you a yearly earnings statement. Check your own situation with HMRC or an accountant.', 'hosts'],
   ['What does it cost hosts?', 'Listing is free. We take 10% (plus VAT) of each session.', 'hosts'],
 ];

@@ -40,6 +40,8 @@ const schema = z.object({
   ENODE_API_URL: z.string().default('https://enode-api.production.enode.io'),
   SENTRY_DSN: z.string().optional(),
   OCM_API_KEY: z.string().optional(),
+  /** Hosts must verify a phone number before a charger goes live. Off until SMS sending is fully set up. */
+  REQUIRE_HOST_PHONE: z.enum(['on', 'off']).default('off'),
   PUBLIC_CHARGERS_IMPORT: z.enum(['on', 'off']).default('on'),
 });
 
