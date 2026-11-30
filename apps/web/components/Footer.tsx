@@ -33,6 +33,7 @@ export function Footer() {
             <li><Link href="/community-map">Drivers near you</Link></li>
             <li><Link href="/#earnings">Earnings calculator</Link></li>
             <li><Link href="/help#hosts">Host guide</Link></li>
+            <li><Link href="/smart-chargers">Smart chargers (OCPP)</Link></li>
           </ul>
         </div>
         <div>

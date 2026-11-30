@@ -175,6 +175,9 @@ export interface Wallet {
 export interface HostCharger {
   id: string;
   title: string;
+  /** Set when a smart charger is connected over OCPP. */
+  ocppId?: string | null;
+  ocppLastSeenAt?: string | null;
   status: 'DRAFT' | 'PENDING_REVIEW' | 'LIVE' | 'PAUSED' | 'SUSPENDED';
   town: string;
   postcode: string;

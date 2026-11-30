@@ -22,6 +22,9 @@ function HostLanding() {
         ) : (
           <Link href="/signup?host=1" className="btn-primary mt-6">Start hosting</Link>
         )}
+        <p className="mt-4 text-sm text-ink-soft">
+          Have an OCPP smart charger? <Link href="/smart-chargers" className="font-semibold text-brand-700">Connect it for automatic, exact billing →</Link>
+        </p>
       </div>
       <div className="mt-12"><EarningsCalculator /></div>
     </div>
@@ -125,6 +128,11 @@ function Dashboard() {
                 <p className="font-semibold">{c.title}</p>
                 <p className="text-sm text-ink-soft">{c.town} · {priceLabel(c.pricing)}</p>
                 <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${c.status === 'LIVE' ? 'bg-brand-50 text-brand-800' : 'bg-slate-100 text-slate-600'}`}>{c.status}</span>
+                {c.ocppId ? (
+                  <span className="ml-1 mt-1 inline-block rounded-full bg-sky-50 px-2 py-0.5 text-xs font-semibold text-sky-800">⚡ Smart charger</span>
+                ) : (
+                  <span className="mt-1 block text-xs font-medium text-brand-700">Connect as a smart charger →</span>
+                )}
               </div>
             </Link>
           ))}
