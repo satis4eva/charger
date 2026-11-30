@@ -40,6 +40,7 @@ export default function Account() {
       </Card>
       <Card style={{ paddingVertical: 0 }}>
         <Item label="Your cars and payment card" onPress={() => router.push('/vehicles')} />
+        <Item label="Looking for charging? Add yourself to the map" onPress={() => router.push('/charging-request')} />
         <Item label="Scan a charger QR code" onPress={() => router.push('/scan')} />
         <Item label="Sign out" onPress={logout} />
         <Item

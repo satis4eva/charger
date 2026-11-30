@@ -150,7 +150,9 @@ function FindInner() {
         <div className="mt-2 flex-1 space-y-3 overflow-y-auto pb-6 pr-1">
           <ErrorNote error={error} />
           {!loading && !total && !error && (
-            <Empty title="No chargers here yet">Try a wider area, or tell your neighbours with chargers about EVShare.</Empty>
+            <Empty title="No chargers here yet">
+              Try a wider area, or <Link href="/community-map" className="font-semibold text-brand-700">add yourself to the community map</Link> so hosts near you know there’s demand.
+            </Empty>
           )}
           {results.length > 0 && show !== 'neighbour' && <h2 className="pt-1 text-xs font-semibold uppercase tracking-wide text-ink-faint">Book a neighbour’s charger</h2>}
           {results.map((c) => (

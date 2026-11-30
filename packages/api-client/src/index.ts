@@ -303,6 +303,12 @@ export function createApi(opts: { baseUrl: string; tokens: TokenStore; onSignedO
       postcode: (pc: string) => get<{ postcode: string; lat: number; lng: number; town: string | null }>(`/lookup/postcode/${encodeURIComponent(pc)}`),
       rateCalculator: (tariffPencePerKwh: number, marginPencePerKwh?: number) => get<{ suggestedPencePerKwh: number; hostKeepsPencePerKwh: number; note: string }>('/tools/rate-calculator', { tariffPencePerKwh, marginPencePerKwh }),
     },
+    community: {
+      map: (q: { type?: 'both' | 'hosts' | 'drivers'; lat?: number; lng?: number; miles?: number }) => get<CommunityMap>('/community-map', q),
+      myRequest: () => get<{ request: ChargingRequest | null }>('/me/charging-request'),
+      setRequest: (b: { postcode: string; note?: string }) => put<ChargingRequest & { nearbyHosts: number }>('/me/charging-request', b),
+      removeRequest: () => del('/me/charging-request'),
+    },
     publicChargers: {
       search: (q: { lat: number; lng: number; radiusM?: number; connector?: Connector; minPowerKw?: number; limit?: number }) => get<PublicChargerCard[]>('/public-chargers/search', q),
       get: (id: string) => get<PublicChargerDetail>(`/public-chargers/${encodeURIComponent(id)}`),
@@ -392,6 +398,11 @@ export const BOOKING_STATUS_LABEL: Record<BookingStatus, string> = {
   DISPUTED: 'Query open',
   SETTLED: 'Paid',
 };
+
+// ---- Community map ----
+export type CommunityPoint = { kind: 'host' | 'driver'; id: string; lat: number; lng: number; label: string; detail: string; chargerId?: string };
+export type CommunityMap = { hosts: number; drivers: number; points: CommunityPoint[] };
+export type ChargingRequest = { postcode: string; area: string | null; note: string | null; createdAt: string };
 
 // ---- Public charge points (Open Charge Map data) ----
 export type PublicChargerCard = {

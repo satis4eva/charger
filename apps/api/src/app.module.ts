@@ -13,6 +13,7 @@ import { ChargersService } from './chargers/chargers.service';
 import { JwtAuthGuard, Public } from './common/auth';
 import { ErrorsFilter } from './common/errors.filter';
 import { PrismaModule, PrismaService } from './common/prisma.service';
+import { CommunityMapController, CommunityMapService } from './community/community-map';
 import { DisputesController } from './community/disputes.controller';
 import { ChatGateway, MessagesController, MessagesService } from './community/messages';
 import { ReviewsController } from './community/reviews.controller';
@@ -61,6 +62,7 @@ class HealthController {
     UploadsController,
     AdminController,
     PublicChargersController,
+    CommunityMapController,
   ],
   providers: [
     AuthService,
@@ -71,6 +73,7 @@ class HealthController {
     ChatGateway,
     JobsService,
     PublicChargersService,
+    CommunityMapService,
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_FILTER, useClass: ErrorsFilter },

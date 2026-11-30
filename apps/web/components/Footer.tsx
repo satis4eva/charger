@@ -21,6 +21,7 @@ export function Footer() {
             <li><Link href="/find">Find a charger</Link></li>
             <li><Link href="/signup">Create an account</Link></li>
             <li><Link href="/help">How it works</Link></li>
+            <li><Link href="/community-map">Community map</Link></li>
             <li><Link href="/public-charging">Public charge points</Link></li>
             <li><Link href="/guides">Charging guides</Link></li>
           </ul>
@@ -29,6 +30,7 @@ export function Footer() {
           <h4 className="mb-3 text-sm font-semibold text-white">Hosts</h4>
           <ul className="space-y-2 text-sm">
             <li><Link href="/host">Share your charger</Link></li>
+            <li><Link href="/community-map">Drivers near you</Link></li>
             <li><Link href="/#earnings">Earnings calculator</Link></li>
             <li><Link href="/help#hosts">Host guide</Link></li>
           </ul>

@@ -88,6 +88,7 @@ export class UsersController {
     await this.prisma.$transaction([
       this.prisma.charger.updateMany({ where: { hostId: u.id }, data: { status: 'PAUSED' } }),
       this.prisma.refreshToken.updateMany({ where: { userId: u.id }, data: { revokedAt: new Date() } }),
+      this.prisma.chargingRequest.deleteMany({ where: { userId: u.id } }),
       this.prisma.user.update({
         where: { id: u.id },
         data: { email: `deleted+${u.id}@charger.invalid`, phone: null, firstName: 'Deleted', lastName: 'user', avatarUrl: null, passwordHash: null, pushTokens: [], deletedAt: new Date() },

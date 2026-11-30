@@ -151,6 +151,7 @@ model User {
   disputesRaised  Dispute[]
   refreshTokens   RefreshToken[]
   notifications   Notification[]
+  chargingRequest ChargingRequest?
   auditLogs       AuditLog[]
 }
 
@@ -569,4 +570,21 @@ model PublicCharger {
   @@index([location], type: Gist)
   @@index([areaSlug])
   @@index([regionSlug])
+}
+
+/// A driver saying "I need charging around here". Shown on the community map at an
+/// approximate (about 1 km) location so hosts can see demand near them.
+model ChargingRequest {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  postcode  String
+  area      String?
+  lat       Float
+  lng       Float
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@index([lat, lng])
 }

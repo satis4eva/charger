@@ -34,6 +34,7 @@ export default function RootLayout() {
           <Stack.Screen name="public/[id]" options={{ title: 'Charge point' }} />
           <Stack.Screen name="vehicles" options={{ title: 'Your cars' }} />
           <Stack.Screen name="verify-phone" options={{ title: 'Verify your phone' }} />
+          <Stack.Screen name="charging-request" options={{ title: 'Community map' }} />
         </Stack>
       </AuthProvider>
     </SafeAreaProvider>

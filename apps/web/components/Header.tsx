@@ -23,7 +23,7 @@ export function Header() {
         <nav className="hidden items-center gap-6 text-sm font-medium md:flex">
           <Link href="/find" className="text-ink-soft hover:text-ink">Find a charger</Link>
           <Link href="/public-charging" className="text-ink-soft hover:text-ink">Public charging</Link>
-          <Link href="/guides" className="text-ink-soft hover:text-ink">Guides</Link>
+          <Link href="/community-map" className="text-ink-soft hover:text-ink">Community</Link>
           <Link href="/host" className="text-ink-soft hover:text-ink">{isHost ? 'Host dashboard' : 'Share your charger'}</Link>
           {user && <Link href="/account/bookings" className="text-ink-soft hover:text-ink">My bookings</Link>}
           {isStaff && <Link href="/admin" className="text-ink-soft hover:text-ink">Admin</Link>}
