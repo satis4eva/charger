@@ -1,6 +1,9 @@
+import { unlink } from 'node:fs/promises';
+import { join, normalize } from 'node:path';
 import { Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { MIN_WITHDRAWAL_PENCE } from '@charger/core';
+import { UPLOAD_DIR } from '../community/uploads.controller';
 import { PrismaService } from '../common/prisma.service';
 import { BookingsService, fmtWhen } from '../bookings/bookings.service';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -53,6 +56,32 @@ export class JobsService {
   }
 
   /** Requests the host didn't answer in time. */
+  /** Privacy policy: booking photos and messages are deleted 2 years after the booking. */
+  @Cron('15 4 * * *', { timeZone: 'Europe/London' })
+  retention() {
+    return this.locked('retention', async () => {
+      const cutoff = new Date(Date.now() - 730 * 86_400_000);
+      // Remove the photo files stored on our own server (S3 copies expire by bucket rule).
+      const old = await this.prisma.session.findMany({
+        where: { booking: { end: { lt: cutoff } }, OR: [{ startPhotoUrl: { not: null } }, { endPhotoUrl: { not: null } }] },
+        select: { startPhotoUrl: true, endPhotoUrl: true },
+        take: 5000,
+      });
+      for (const url of old.flatMap((o) => [o.startPhotoUrl, o.endPhotoUrl])) {
+        const key = url?.split('/files/')[1];
+        if (!key) continue;
+        const file = normalize(join(UPLOAD_DIR, decodeURIComponent(key)));
+        if (file.startsWith(UPLOAD_DIR)) await unlink(file).catch(() => undefined);
+      }
+      const photos = await this.prisma.session.updateMany({
+        where: { booking: { end: { lt: cutoff } }, OR: [{ startPhotoUrl: { not: null } }, { endPhotoUrl: { not: null } }] },
+        data: { startPhotoUrl: null, endPhotoUrl: null },
+      });
+      const messages = await this.prisma.message.deleteMany({ where: { booking: { end: { lt: cutoff } } } });
+      if (photos.count || messages.count) this.log.log(`Retention: cleared photos on ${photos.count} sessions, deleted ${messages.count} messages`);
+    });
+  }
+
   @Cron(CronExpression.EVERY_MINUTE)
   expireRequests() {
     return this.locked('expire-requests', async () => {
