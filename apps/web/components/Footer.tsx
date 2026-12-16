@@ -10,7 +10,7 @@ export function Footer() {
   if (usePathname().startsWith('/admin')) return null;
   return (
     <footer className="mt-16 bg-brand-900 text-brand-100">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 md:grid-cols-4">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 md:grid-cols-5">
         <div>
           <Logo light />
           <p className="mt-3 text-sm text-brand-200">Charge at a neighbour’s. Earn from your charger.</p>
@@ -42,6 +42,16 @@ export function Footer() {
             {TOWNS.map((t) => (
               <li key={t}><Link href={`/ev-charging/${t.toLowerCase()}`}>{t}</Link></li>
             ))}
+          </ul>
+        </div>
+        <div>
+          <h4 className="mb-3 text-sm font-semibold text-white">Company</h4>
+          <ul className="space-y-2 text-sm">
+            <li><Link href="/team">Our team</Link></li>
+            <li><Link href="/investors">Investors</Link></li>
+            <li><a href="mailto:support@dbsgroup.io">Contact us</a></li>
+            <li><Link href="/terms">Terms</Link></li>
+            <li><Link href="/privacy">Privacy</Link></li>
           </ul>
         </div>
       </div>
